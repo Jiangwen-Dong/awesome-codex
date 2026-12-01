@@ -1,0 +1,38 @@
+---
+title: Architecture
+description: The main components of the Codex CLI harness and how they exchange information.
+---
+
+This overview follows the public [Codex CLI 0.172.0 source tree](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). A **thread** carries conversation state. A **turn** handles one submission and may make multiple model requests while it runs. [App Server turn entry](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/src/request_processors/turn_processor.rs#L722-L763) · [Core turn loop](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L657-L745)
+
+## How a turn moves through the harness
+
+```text
+Client input ──────→ Thread and turn
+                           │
+                           ▼
+History + instructions + tool schemas
+                           │
+                           ▼
+                      Model request
+                           │
+                 ┌─────────┴──────────┐
+                 ▼                    ▼
+            Tool request        Assistant output
+                 │                    │
+                 ▼                    ▼
+          Tool execution      Completion checks
+                 │
+                 └────→ Record tool result
+                            and request again
+```
+
+| Component | Responsibility |
+|---|---|
+| **Client interface** | App Server turns a request into thread input and can send it to a turn already in progress. [Turn submission](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/src/request_processors/turn_processor.rs#L722-L763) |
+| **Turn loop** | Takes a history snapshot for the next model request and tracks whether the response or queued input requires follow-up. [Turn loop](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L657-L745) |
+| **Model interface** | Represents model-visible input as a prompt with conversation items, tools, and instructions. The client formats those inputs into a provider request. [Prompt type](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/client_common.rs#L21-L47) · [Request builder](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/client.rs#L1240-L1307) |
+| **Tool runtime** | Converts a returned function call into a tool invocation, preserving its arguments and call ID. The execution layer applies the applicable approval and sandbox rules. [Tool router](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/router.rs#L278-L309) · [Tool orchestrator](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/orchestrator.rs#L126-L175) |
+| **History** | Records tool results for subsequent model calls. The runtime also has a path for reconstructing history from stored rollout items when a thread resumes. [Record results](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L2975-L2996) · [History reconstruction](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L191-L225) |
+
+This diagram describes the path exercised in the first chapter. Start with [One Turn, One Tool Call](../book/one-turn-one-tool-call/) to see what the mock provider receives. Use the [source map](../source-map/) to look up a specific component.

@@ -1,0 +1,18 @@
+# Contributing
+
+## Propose a chapter
+
+Follow one implementation path, one upstream test, and one question that the evidence leaves open. Explain enough of the inputs, state changes, and outputs for a reader to trace the mechanism.
+
+- Give the Codex surface, release, and exact commit. Use commit-pinned links to the relevant files and line ranges.
+- State whether you inspected the source, ran the upstream test, or reproduced a runtime trace. If you ran a check, record the command, environment, and outcome.
+- Cite papers for research context. Use the implementation and tests for claims about Codex.
+- Add completed chapters to the sidebar in `astro.config.mjs` and keep the source map current when a relevant entry moves.
+
+## Suggest a resource
+
+Link to the original project, documentation, paper, or test. Explain what a reader can learn from it, mark its relevant Codex surface and whether it is official or community-maintained, and specify the version or date checked when compatibility matters.
+
+## Verify your changes
+
+Run `npm run build` followed by `npm run check:site`. Open the affected page in a local preview and check its navigation and citations.

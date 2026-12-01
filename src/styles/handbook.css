@@ -1,0 +1,50 @@
+:root {
+  --sl-color-accent-low: #102d2b;
+  --sl-color-accent: #62ddba;
+  --sl-color-accent-high: #b1f3df;
+  --sl-color-white: #f0f6f7;
+  --sl-color-gray-1: #d9e5e8;
+  --sl-color-gray-2: #bacbd0;
+  --sl-color-gray-3: #9db2ba;
+  --sl-color-gray-4: #526d78;
+  --sl-color-gray-5: #344955;
+  --sl-color-gray-6: #23333d;
+  --sl-color-black: #111c25;
+  --sl-content-width: 49rem;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d7f5e9;
+  --sl-color-accent: #08604e;
+  --sl-color-accent-high: #063b31;
+  --sl-color-white: #152731;
+  --sl-color-gray-1: #233843;
+  --sl-color-gray-2: #334d57;
+  --sl-color-gray-3: #48606d;
+  --sl-color-gray-4: #607680;
+  --sl-color-gray-5: #afc0c9;
+  --sl-color-gray-6: #e4edf1;
+  --sl-color-gray-7: #f2f6f8;
+  --sl-color-black: #fbfdfe;
+}
+
+.hero h1 {
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.hero .tagline {
+  max-width: 42ch;
+}
+
+.hero .actions {
+  margin-top: 1.5rem;
+}
+
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.025em;
+}
+
+.sl-markdown-content tbody tr:nth-child(even) {
+  background: var(--sl-color-bg-nav);
+}
