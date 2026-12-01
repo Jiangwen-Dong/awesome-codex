@@ -1,0 +1,23 @@
+---
+title: Tools and Approvals
+description: Understand tool requests, sandbox boundaries, and approval prompts in Codex CLI.
+---
+
+When a model asks to use a tool, the Codex runtime interprets the request and decides whether and how to execute it. For shell execution, two settings are useful to keep separate. The **sandbox** defines where and how a command may run. The **approval policy** governs when the runtime can ask a reviewer to approve an action. [Agent approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Source walkthrough](../../book/one-turn-one-tool-call/)
+
+## Choose a mode for the task
+
+| Task | Example CLI mode | What to expect |
+|---|---|---|
+| Inspect a file or explain a code path | `codex --sandbox read-only --ask-for-approval on-request` | Commands can inspect files within the active read-only policy. An action outside that policy can require approval. |
+| Edit a repo and run its tests | `codex --sandbox workspace-write --ask-for-approval on-request` | Edits can use the configured writable roots. Protected paths and operations outside the policy can still require approval. |
+
+These commands illustrate interactive CLI settings. The effective permissions can depend on configuration and administrator policy. In an interactive session, use `/status` to inspect the active workspace and `/permissions` to see available choices. [Sandbox and approval combinations](https://learn.chatgpt.com/docs/agent-approvals-security#common-sandbox-and-approval-combinations)
+
+## Read an approval request
+
+1. Identify the operation, working directory, and affected files or services.
+2. Compare its effect with the task. For a CSV inspection, reading the file fits the request. Writing a report to disk changes the scope.
+3. Decide based on the requested action and its side effects. If a different action is needed, describe it in the prompt and check the new request.
+
+A completion message from the agent is a report of what it observed. For an edit or a command, also inspect the changed files or recorded result when you need evidence of the effect. The [tool-call walkthrough](../../book/one-turn-one-tool-call/#what-the-test-checks) shows how an upstream test checks that command output reaches the next model request.

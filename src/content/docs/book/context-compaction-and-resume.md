@@ -46,3 +46,5 @@ This is a schematic of the input comparison. The test removes empty user message
 2. Could the prefixes match even if the summary omitted a key fact?
 
 **Answers.** The request reveals what the next model call actually received after reconstruction. A fixed summary can survive reconstruction exactly while omitting task-critical information from the original history.
+
+Continue with [Subagent Handoffs](../subagent-handoffs/) to see how a separate thread contributes to the parent’s next model request.

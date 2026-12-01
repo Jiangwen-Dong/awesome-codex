@@ -16,18 +16,38 @@ export default defineConfig({
       editLink: { baseUrl: 'https://github.com/Jiangwen-Dong/awesome-codex/edit/main/' },
       customCss: ['./src/styles/handbook.css'],
       sidebar: [
-        { label: 'Architecture', slug: 'architecture' },
         {
-          label: 'The book',
+          label: 'Getting Started',
           items: [
-            { label: 'Reading Order', slug: 'book' },
-            { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
-            { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
+            { label: 'Start Here', slug: 'start' },
+            { label: 'Your First Session', slug: 'start/first-session' },
           ],
         },
-        { label: 'Source Map', slug: 'source-map' },
-        { label: 'Resources', slug: 'resources' },
-        { label: 'Roadmap', slug: 'roadmap' },
+        {
+          label: 'User Guide',
+          items: [
+            { label: 'Project Instructions', slug: 'guides/project-instructions' },
+            { label: 'Tools and Approvals', slug: 'guides/tools-and-approvals' },
+          ],
+        },
+        {
+          label: 'Concepts Course',
+          items: [
+            { label: 'Course Overview', slug: 'book' },
+            { label: 'Architecture', slug: 'architecture' },
+            { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
+            { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
+            { label: 'Subagent Handoffs', slug: 'book/subagent-handoffs' },
+          ],
+        },
+        {
+          label: 'Reference',
+          items: [
+            { label: 'Source Map', slug: 'source-map' },
+            { label: 'Resources', slug: 'resources' },
+            { label: 'Roadmap', slug: 'roadmap' },
+          ],
+        },
       ],
     }),
   ],

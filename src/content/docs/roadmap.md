@@ -1,28 +1,35 @@
 ---
 title: Roadmap
-description: Planned chapters, evidence standards, and maintenance work for Codex Internals.
+description: The documentation plan, next pages, and evidence standards for Codex Internals.
 ---
 
-The book follows a request through the Codex harness, then studies what happens across a context boundary and a worker boundary. The initial series uses the same pinned revision so readers can follow the call paths and fixtures together.
+The [DeepSeek Harness learning path](https://deepseekdocs.com/en/docs/getting-started/learning-path) gives readers a quickstart, a user guide, and a course on runtime mechanisms. Its [ecosystem directory](https://deepseekdocs.com/en/ecosystem) serves readers looking for a specific resource. Codex Internals follows the same progression, grounded in Codex CLI documentation and the public Rust source.
 
-## Available now
+## Documentation plan
 
-- [One Turn, One Tool Call](../book/one-turn-one-tool-call/) traces tool dispatch and matching output to the original call ID.
-- [Context Compaction and Resume](../book/context-compaction-and-resume/) examines the replacement history and the input prefix presented after reopening.
-
-## Next chapters
-
-| Priority | Chapter | Evidence to collect |
+| Section | Reader task | Pages |
 |---|---|---|
-| 1 | **Subagent handoffs.** Follow one child from creation to the delivery of its completion message. | Trace child input and the parent’s next request. Start with the upstream test for [notification without an explicit wait](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L981). |
-| 2 | **Prompt construction and tool declarations.** Show what enters a request when available tools change. | Trace how the runtime updates the model-visible tool catalog. Start with the [incremental tool catalog test](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L168). |
-| 3 | **Tool failures and continuation.** Follow a rejected or failed tool call and where its result appears. | Identify the error and cancellation paths. Pick one fixture that asserts what reaches model input or where the turn stops. |
+| **Getting Started** | Understand the CLI and complete a small task with a checkable answer. | [Start Here](../start/) and [Your First Session](../start/first-session/). |
+| **User Guide** | Give a repo durable guidance and understand what tools can do. | [Project Instructions](../guides/project-instructions/) and [Tools and Approvals](../guides/tools-and-approvals/). |
+| **Concepts Course** | Follow a request from the client through the agent harness. | [Architecture](../architecture/) and the [ordered walkthroughs](../book/) on tool calls, compaction, and subagent handoffs. |
+| **Reference** | Locate a function, fixture, paper, or official guide. | [Source Map](../source-map/) and [Resources](../resources/). |
 
-## Verification and maintenance
+## Next pages
 
-- **Publish each chapter with one checked trace.** Include the surface and commit, the relevant structs or functions, an upstream assertion, and one research question. Update the reading order and source map when the chapter lands.
-- **Reproduce the strongest examples.** Run the tool-call and compaction fixtures in a checkout with the pinned Rust toolchain. Record the commands, environment, and observed assertions so readers can distinguish source inspection from an executed test.
-- **Review releases deliberately.** Compare the cited functions and tests when selecting a new Codex baseline. Keep existing commit links valid and record behavior changes when a chapter is updated to the new baseline.
-- **Curate by teaching value.** Add resources that teach a mechanism or make a walkthrough reproducible. Give each entry a purpose and enough version information to check it again.
+| Order | Page | Evidence to collect |
+|---|---|---|
+| 1 | **Configuration and skills** | Use a small repo to demonstrate one scoped setting and one reusable skill. Cite the configuration and skill-discovery docs for the exact behavior. |
+| 2 | **Prompt construction and tool declarations** | Show how changing the available tools changes the model request. Start with the [incremental tool catalog fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L168). |
+| 3 | **Tool failures and continuation** | Follow one failed or cancelled call. Identify which result reaches model input and when the turn ends. |
+| 4 | **MCP integration** | Use a small read-only example to show how an external tool is discovered and invoked. Link the official setup guide and place the tool in the existing call trace. |
+| 5 | **Model requests and response streaming** | Trace a serialized request and a streamed response through the client. Identify which events become conversation items. |
+| 6 | **Session history and longer-term memory** | Follow one stored record back into model input. Document its storage, retrieval, and lifetime with evidence for each path covered. |
 
-The [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md) describes how to submit a chapter, correction, or resource.
+## Prepare each page
+
+1. Pick one reader question and identify its prerequisites.
+2. For a guide, check the documented CLI surface and verify the example’s commands and expected outcome. For a source walkthrough, pin the commit and trace one mechanism and one relevant assertion.
+3. State how the evidence was obtained. An inspected fixture, an executed test, and a live trace support different claims.
+4. Link the page into the sidebar and reading order. Build the site, resolve link and anchor checks, and verify the deployed page.
+
+The first concepts series uses **Codex CLI 0.172.0** so readers can follow the same call paths and fixtures across chapters. Running those fixtures in the pinned Rust toolchain and recording the outcomes is the next verification step for the series. Keep older commit links available when a chapter is reviewed against a new release. See the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md).

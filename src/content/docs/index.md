@@ -3,12 +3,12 @@ title: Codex Internals
 description: Follow the public Codex agent harness through real code paths and upstream tests.
 template: splash
 hero:
-  tagline: Follow a Codex turn through the Rust source and see what the tests verify.
+  tagline: Run your first Codex task, then follow the agent through the Rust source.
   actions:
-    - text: Read the book
+    - text: Get started
+      link: /awesome-codex/start/
+    - text: Read the course
       link: /awesome-codex/book/
-    - text: Browse resources
-      link: /awesome-codex/resources/
       variant: minimal
 ---
 
@@ -27,8 +27,9 @@ The first chapter follows this loop through an upstream test that matches a shel
 
 | Where to start | What you will find |
 |---|---|
-| [Architecture](./architecture/) | How the client, turn loop, model, tools, and history exchange information. |
-| [The Book](./book/) | Follow a tool call, then see what happens when a compacted thread resumes. |
-| [Source Map](./source-map/) | The files and functions that answer common implementation questions. |
+| [Your First Session](./start/first-session/) | Run a small CLI task and check its result. |
+| [Project Instructions](./guides/project-instructions/) and [Tools and Approvals](./guides/tools-and-approvals/) | Reuse repo guidance and understand tool permissions. |
+| [Concepts Course](./book/) | Learn the architecture, then trace tool calls, compaction, and subagent handoffs. |
+| [Source Map](./source-map/) | Find the files and tests behind a specific mechanism. |
 
 Codex Internals is an independent community handbook about the public Codex implementation.

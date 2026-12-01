@@ -4,10 +4,15 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 const base = new URL('https://jiangwen-dong.github.io/awesome-codex/');
 const expectedPages = new Map([
   ['', 'Codex Internals'],
+  ['start/', 'Start Here'],
+  ['start/first-session/', 'Your First Session'],
+  ['guides/project-instructions/', 'Project Instructions'],
+  ['guides/tools-and-approvals/', 'Tools and Approvals'],
+  ['book/', 'Concepts Course'],
   ['architecture/', 'Architecture'],
-  ['book/', 'Reading Order'],
   ['book/one-turn-one-tool-call/', 'One Turn, One Tool Call'],
   ['book/context-compaction-and-resume/', 'Context Compaction and Resume'],
+  ['book/subagent-handoffs/', 'Subagent Handoffs'],
   ['source-map/', 'Source Map'],
   ['resources/', 'Resources'],
   ['roadmap/', 'Roadmap'],
