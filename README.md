@@ -1,5 +1,7 @@
 # Awesome Codex
 
+[![Docs build and deploy](https://github.com/Jiangwen-Dong/awesome-codex/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/Jiangwen-Dong/awesome-codex/actions/workflows/deploy.yml)
+
 **Codex Internals** is an independent handbook for learning how the public Codex CLI agent works. Run a task you can check, trace it through the Rust source, then read the upstream assertion that supports the explanation.
 
 [Read the handbook](https://jiangwen-dong.github.io/awesome-codex/) · [Run the first exercise](https://jiangwen-dong.github.io/awesome-codex/start/first-session/) · [Open the Research Lab](https://jiangwen-dong.github.io/awesome-codex/research/)
