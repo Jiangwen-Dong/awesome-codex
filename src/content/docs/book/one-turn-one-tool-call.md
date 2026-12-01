@@ -38,6 +38,10 @@ After receiving `TurnComplete`, the test inspects the mock server’s captured *
 
 The mock supplies both the tool choice and final wording. The test therefore isolates the harness’s execution and result delivery. A live-model evaluation would answer a different question about whether the model selects an appropriate tool and interprets its output correctly.
 
+## Trace the identifiers
+
+Write down the function name and `call_id` from the mocked response. In the second request, find the result with that ID and read the asserted exit code and output. This checks three links in the trace: the requested tool, the match between call and result, and the command’s outcome. The [Research Lab](../../research/#practice-on-a-tool-result) lets you change the ID while keeping the output fixed. [Scripted call](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L95) · [Call ID lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L36-L47)
+
 ## Research question
 
 **What makes a tool result usable at the next decision?** In a task that reads a versioned data file, a read could return successfully with the correct call ID and still contain the wrong file version. A controlled study could hold the call ID and response shape fixed while changing only the version, then measure whether a consumer proceeds, requests the right input, or flags the mismatch.

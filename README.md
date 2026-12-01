@@ -1,31 +1,38 @@
 # Awesome Codex
 
-**Codex Internals** is an independent handbook for readers who want to understand how the public Codex agent harness works. It follows real code paths, shows what the upstream tests check, and links to the exact source revision.
+**Codex Internals** is an independent handbook for learning how the public Codex CLI agent works. Run a task you can check, trace it through the Rust source, then read the upstream assertion that supports the explanation.
 
-- [Get started](https://jiangwen-dong.github.io/awesome-codex/start/) · Run a small CLI task and verify the result.
-- [Read the concepts course](https://jiangwen-dong.github.io/awesome-codex/book/) · Follow model input, tool calls and failures, context compaction, and subagent handoffs through the runtime.
-- [Use the CLI guides](https://jiangwen-dong.github.io/awesome-codex/guides/configuration-and-skills/) · Try project configuration, skills, and a local MCP tool.
-- [Explore the architecture](https://jiangwen-dong.github.io/awesome-codex/architecture/) · See how the main runtime components fit together.
-- [Find the source](https://jiangwen-dong.github.io/awesome-codex/source-map/) · Go directly to a file or function.
-- [Browse resources](src/content/docs/resources.md) · Read an annotated list of official references, tests, and papers.
-- [Roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/) · See the documentation plan, upcoming pages, and how to verify them.
+[Read the handbook](https://jiangwen-dong.github.io/awesome-codex/) · [Run the first exercise](https://jiangwen-dong.github.io/awesome-codex/start/first-session/) · [Open the Research Lab](https://jiangwen-dong.github.io/awesome-codex/research/)
 
-The first source snapshot is [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The Markdown in `src/content/docs/` is the source for the GitHub Pages site.
+## Start where you need to
 
-## Local development
+| Goal | Start with |
+|---|---|
+| Use Codex in a repository | [Getting Started](https://jiangwen-dong.github.io/awesome-codex/start/) for a CSV task, then [Project Instructions](https://jiangwen-dong.github.io/awesome-codex/guides/project-instructions/) and [Tools and Approvals](https://jiangwen-dong.github.io/awesome-codex/guides/tools-and-approvals/). |
+| Understand what happens inside a turn | [Architecture](https://jiangwen-dong.github.io/awesome-codex/architecture/) and the [Concepts Course](https://jiangwen-dong.github.io/awesome-codex/book/) for prompts, response streaming, tool outcomes, compaction, and delegation. |
+| Verify a claim or test an idea | [Source Map](https://jiangwen-dong.github.io/awesome-codex/source-map/#run-the-upstream-fixtures) for exact test filters and [Research Lab](https://jiangwen-dong.github.io/awesome-codex/research/) for a controlled exercise and pilot checklist. |
+| Configure and extend the CLI | [Configuration and Skills](https://jiangwen-dong.github.io/awesome-codex/guides/configuration-and-skills/) and [MCP Integration](https://jiangwen-dong.github.io/awesome-codex/guides/mcp-integration/) for a repo skill and a local tool call. |
 
-With Node.js 24 and npm installed:
+## What the evidence shows
+
+The source course follows [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). Start with [One Turn, One Tool Call](https://jiangwen-dong.github.io/awesome-codex/book/one-turn-one-tool-call/#what-the-test-checks). Its mock provider checks that a shell result reaches the next request under the original `call_id`. Chapters state whether their evidence comes from source inspection, an executed CLI probe, or a teaching exercise.
+
+The [roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/#what-we-learned-from-deepseek-harness) explains the design choices informed by the DeepSeek Harness docs. The [resource index](https://jiangwen-dong.github.io/awesome-codex/resources/) links official references and research papers by use case.
+
+## Build locally
+
+Use Node.js 24 and npm. Append `/awesome-codex/` to the local URL printed by Astro.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-To verify a production build:
+Build and check the site before submitting changes.
 
 ```sh
 npm run build
 npm run check:site
 ```
 
-See [the contribution guide](CONTRIBUTING.md) for chapter structure, evidence, and resource submissions.
+The handbook lives in [`src/content/docs/`](src/content/docs/). See [Contributing](CONTRIBUTING.md) for evidence standards and the workflow for adding a chapter or example.

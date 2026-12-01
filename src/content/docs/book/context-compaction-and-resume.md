@@ -36,6 +36,10 @@ After fork       [same input prefix, branch-specific later items, AFTER_FORK]
 
 This is a schematic of the input comparison. The test removes empty user messages and the compaction prompt before comparison, aligns the fork’s thread-scoped first item ID, and checks that the normalized post-compaction input is a prefix of both later requests. It separately checks the observed user-message order and the last message on each path. This is evidence about history reconstruction for the scripted fixture. Summary fidelity remains a separate evaluation question. [Normalization](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L166-L191) · [Prefix assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L235-L265) · [Message assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L267-L328)
 
+## Decide what to compare
+
+The later requests have distinct purposes. The resumed request carries state from the saved rollout. The fork request ends with its branch prompt after applying the boundary. Check the common prefix first, then inspect each request’s last user message. A prefix match alone leaves the order of the later items open. [Prefix and order assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L235-L328)
+
 ## Research question
 
 **Which facts need to survive a context boundary verbatim?** Give an agent a versioned file and a known decision that depends on that version. Compare full-history continuation, summary-only continuation, and a summary with the version retained as a structured field. Measure whether the next action uses the correct version, keeping the model and task fixed.

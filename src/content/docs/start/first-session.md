@@ -9,7 +9,7 @@ In this walkthrough, Codex inspects a CSV and reports which rows fall outside an
 
 Install Codex CLI and sign in using the [official CLI guide](https://learn.chatgpt.com/docs/codex/cli). Run `codex --version` to see your local release. The flags below were checked against CLI 0.172.0.
 
-Choose a parent directory where you can create a new scratch repository. These commands create its only input file.
+Use a POSIX shell such as Bash or Zsh with Git installed. Choose a parent directory where you can make a new scratch repository. These commands create the CSV used throughout the guides.
 
 ```sh
 mkdir codex-first-session
@@ -28,10 +28,11 @@ CSV
 Run one non-interactive turn from that directory. The selected sandbox lets the CLI inspect the workspace with read-only access for shell commands. The prompt gives the task and specifies the expected output fields. [CLI command reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli) · [Sandbox and approvals](https://learn.chatgpt.com/docs/agent-approvals-security)
 
 ```sh
-codex exec --sandbox read-only \
-  'Read scores.csv. List IDs with scores outside the inclusive range [0, 1].
-   Report the mean of valid scores to two decimal places.
-   Name the file you inspected and leave all files unchanged.'
+before=$(cksum scores.csv)
+prompt='Read scores.csv. List IDs with scores outside the inclusive range [0, 1].
+Report the mean of valid scores to two decimal places.
+Name the file you inspected and leave all files unchanged.'
+codex exec --sandbox read-only "$prompt"
 ```
 
 ## Check the answer
@@ -43,10 +44,41 @@ codex exec --sandbox read-only \
 | Valid scores | `0.80` and `0.40` |
 | Mean of valid scores | `0.60` |
 
-Compute the mean as `(0.80 + 0.40) / 2`. If the answer differs, inspect which rows were included and ask Codex to show the input values used for the arithmetic.
+Compute the mean as `(0.80 + 0.40) / 2`. Compare the file’s checksum before and after the run.
+
+```sh
+test "$before" = "$(cksum scores.csv)" && printf 'scores.csv unchanged\n'
+```
+
+A matching checksum checks the sample input. If the answer differs, check which rows were included and ask Codex to show the values used in the calculation.
 
 ## Inspect the turn
 
-Add `--json` to the `codex exec` command before the prompt to receive newline-delimited events on stdout. Look for a completed item corresponding to a command if the agent used one, then find the final assistant message. The prompt and the model can influence which steps actually appear. The expected answer above is derived from the fixture data. [Non-interactive mode and JSON output](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+Run a second turn from the same shell with `--json` to save newline-delimited CLI events outside the scratch repo. The two runs can choose different tools or wording. [CLI JSON output](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+
+```sh
+trace_file=$(mktemp)
+codex exec --sandbox read-only --json "$prompt" > "$trace_file"
+python3 - "$trace_file" <<'PYTHON'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as trace:
+    for line in trace:
+        event = json.loads(line)
+        item = event.get("item", {})
+        if event["type"] in ("turn.completed", "turn.failed", "error"):
+            print(event["type"])
+        elif event["type"] == "item.completed":
+            if item.get("type") == "command_execution":
+                print(item["status"], item["exit_code"], item["command"])
+            elif item.get("type") == "agent_message":
+                print(item["text"])
+PYTHON
+```
+
+An `item.completed` event can describe a failed command, so check its `status` and `exit_code`. If the model used no shell command, inspect the final message and compare it with the expected answer. These are CLI events for the client. The [streaming chapter](../../book/model-requests-and-streaming/) traces the separate provider stream. [Pinned CLI event types](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L10-L36) · [Command item fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L135-L166)
+
+**Evidence.** The scratch setup, checksum command, expected CSV calculation, and JSONL reader can be checked independently. The example prompts are for your signed-in Codex CLI session.
 
 Continue with [Project Instructions](../../guides/project-instructions/) to make the validation rule reusable, or read [One Turn, One Tool Call](../../book/one-turn-one-tool-call/) to trace a command result through the Rust implementation.

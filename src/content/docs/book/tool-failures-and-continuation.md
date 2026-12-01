@@ -29,6 +29,10 @@ The test waits for `TurnComplete`, asserts that no `PlanUpdate` event occurred, 
 
 A process exit after execution is a different failure stage. The direct runtime also has a fatal branch that returns a `CodexErr::Fatal` from the tool future. Cancellation can produce an aborted tool result. The trace above establishes continuation for this validation error. [Fatal branch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/parallel.rs#L176-L186) · [Aborted results](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/parallel.rs#L528-L547)
 
+## Locate the failure
+
+Check whether the call reached a handler, whether the handler changed state, and what arrived back in the next request. This fixture reaches argument validation. It emits no checklist update and returns an error string tied to the call. In a separate shell test, a command that cannot be found is accepted by the execution layer as a process result. The two tests inspect different failure stages. [Validation fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L292-L319) · [Command-not-found case](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/exec.rs#L117-L127)
+
 ## Research question
 
 Do field-specific validation errors help a model recover within one attempt? Script the same bad call and return either a short generic rejection or an error naming the missing field. Hold the task, schema, and model fixed. Measure whether the next action supplies valid arguments, asks for missing user input, or gives up.

@@ -25,6 +25,10 @@ The [tool-call chapter](../one-turn-one-tool-call/) starts when a model requests
 
 It compares the first four requests pairwise and requires each earlier `input` to be a prefix of the next. It finds the changed `functions.exec` declaration in request three and checks that the metrics register one schema change. After compaction, it checks that the updated model instructions appear and the old instructions are absent. These assertions establish request shape and history behavior for the fixture. Cache reuse and model compliance require separate measurements. [Prefix assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L298-L311) · [Schema change and instructions assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L396-L436)
 
+## Compare requests two and three
+
+Read the recorded Regular Responses snapshot side by side with the fixture. Request two adds a user message while retaining the current catalog. Request three changes the model entry and appends a declaration for `functions.exec`. Check the model setting, the old input prefix, the updated declaration, and the replacement instructions in that order. [Snapshot excerpt](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/snapshots/all__suite__scenarios__incremental_tools__incremental_tools_regular_responses.snap#L44-L89)
+
 ## Research question
 
 How does the placement of an updated tool schema affect argument validity? Hold tool semantics, user task, and model fixed. Change one required field, then compare requests that replace the full catalog with requests that append the same change. Measure whether the first attempted call uses the updated field and record request size separately.
@@ -36,4 +40,4 @@ How does the placement of an updated tool schema affect argument validity? Hold 
 
 **Answers.** Inspect top-level `tools` for hosted web search. Compare the ordered `input` arrays and verify that the earlier array remains an exact prefix when the changed declaration appears.
 
-Continue with [Tool Failures and Continuation](../tool-failures-and-continuation/) to see what happens when the model’s proposed action fails validation.
+Continue with [Model Requests and Streaming](../model-requests-and-streaming/) to follow the request and the response events.

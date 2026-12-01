@@ -1,32 +1,33 @@
 ---
 title: Roadmap
-description: The documentation plan, next pages, and evidence standards for Codex Internals.
+description: What Codex Internals learned from DeepSeek Harness and what the handbook will cover next.
 ---
 
-The [DeepSeek Harness learning path](https://deepseekdocs.com/en/docs/getting-started/learning-path) gives readers a quickstart, a user guide, and a course on runtime mechanisms. Its [ecosystem directory](https://deepseekdocs.com/en/ecosystem) serves readers looking for a specific resource. Codex Internals follows the same progression, grounded in Codex CLI documentation and the public Rust source.
+## What we learned from DeepSeek Harness
 
-## Documentation plan
+The DeepSeek site brings quickstart, usage, and a concepts course together. Its GitHub README leads with an install command and a categorized index. Its ecosystem page makes sense for readers seeking a specific plugin. These are useful documentation patterns for different reader goals. [DeepSeek learning path](https://deepseekdocs.com/en/docs/getting-started/learning-path) · [DeepSeek README](https://github.com/0xsline/awesome-deepseek-harness) · [DeepSeek ecosystem](https://deepseekdocs.com/en/ecosystem)
 
-| Section | Reader task | Pages |
-|---|---|---|
-| **Getting Started** | Understand the CLI and complete a small task with a checkable answer. | [Start Here](../start/) and [Your First Session](../start/first-session/). |
-| **User Guide** | Give a repo guidance, configure tools, and verify what the client can do. | [Project Instructions](../guides/project-instructions/), [Tools and Approvals](../guides/tools-and-approvals/), [Configuration and Skills](../guides/configuration-and-skills/), and [MCP Integration](../guides/mcp-integration/). |
-| **Concepts Course** | Follow a request from the client through the agent harness. | [Architecture](../architecture/) and the [ordered walkthroughs](../book/) on prompt construction, tool outcomes, compaction, and subagent handoffs. |
-| **Reference** | Locate a function, fixture, paper, or official guide. | [Source Map](../source-map/) and [Resources](../resources/). |
+| What works in the reference | What we changed in Codex Internals |
+|---|---|
+| Quickstart and a deeper course have clear entry points. | The homepage and README now route readers to the first exercise, the source course, or the Research Lab. [Homepage](../) |
+| The course breaks the harness into mechanisms and gives readers a next step. | The sidebar groups chapters by turn internals and by saved state and delegation. The course gives a sequence and every chapter links forward. [Concepts Course](../book/) |
+| The ecosystem and README organize resources by what readers need. | The Resources page maps a question to an official reference, upstream test, or paper. The Source Map starts from a behavior and links to the function and its evidence. [Resources](../resources/) · [Source Map](../source-map/) |
+
+The handbook’s emphasis is traceability. Follow a running example, locate a versioned implementation path, and read the assertion that supports it. Then use the Research Lab to decide what a controlled experiment could establish. [Research Lab](../research/)
 
 ## Next pages
 
 | Order | Page | Evidence to collect |
 |---|---|---|
-| 1 | **Model requests and response streaming** | Trace one serialized request and streamed response through the client. Identify which events become conversation items. |
-| 2 | **Session history and longer-term memory** | Follow one stored record back into model input. Document its storage, retrieval, and lifetime, with evidence for each path covered. |
-| 3 | **Subagent messaging and coordination** | Trace a v2 handoff and compare its message routing and scheduling with the existing v1 completion fixture. |
+| 1 | **Session history and longer-term memory** | Follow one stored record back into model input. Document its storage, retrieval, and lifetime for each path covered. |
+| 2 | **Subagent messaging and coordination** | Trace a v2 handoff and compare its message routing and scheduling with the existing v1 completion fixture. |
+| 3 | **Hooks and workflow control** | Follow one documented lifecycle hook from invocation to observable effect under the pinned runtime. Pair it with a small reproducible guide. |
 
 ## Prepare each page
 
-1. Pick one reader question and identify its prerequisites.
-2. For a guide, check the documented CLI surface and verify the example’s commands and expected outcome. For a source walkthrough, pin the commit and trace one mechanism and one relevant assertion.
-3. State how the evidence was obtained. An inspected fixture, an executed test, and a live trace support different claims.
-4. Link the page into the sidebar and reading order. Build the site, resolve link and anchor checks, and verify the deployed page.
+1. Pick one reader question and name what the reader should be able to check by the end.
+2. For guides, verify commands, prerequisites, and expected outcomes. For source walkthroughs, pin a commit and trace the claim to one relevant assertion.
+3. Distinguish source inspection, executed probes, and illustrative exercises. Link the exact evidence near the claim.
+4. Update the course, adjacent chapter links, and source map. Build the site and check its published links and reading path.
 
-The first concepts series uses **Codex CLI 0.172.0** so readers can follow the same call paths and fixtures across chapters. The [fixture index](../source-map/#run-the-upstream-fixtures) gives the exact test filters and records the current scope of verification. Keep older commit links available when a chapter is reviewed against a new release. See the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md).
+Start with an issue or a focused change described in the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md). Use the [fixture index](../source-map/#run-the-upstream-fixtures) to reproduce a source check.

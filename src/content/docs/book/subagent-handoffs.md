@@ -27,6 +27,16 @@ The mock provider scripts the parent's spawn call, the child's `child done` resp
 
 The test checks that at least one captured provider request for the second turn contains a `multi_agent.subagent_notification` item. The assertion covers delivery to the model input. The mock assistant response is fixed, so evaluating how a model uses the result would require a separate experiment. [Request assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L981-L1008)
 
+## Track the two returns
+
+| Parent observes | What you can infer |
+|---|---|
+| Spawn response with a child ID | The child was started and has a reference. [Spawn response](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs#L208-L220) |
+| Completion notification in the rollout | The result reached the parent’s persisted conversation in this fixture. [Rollout check](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L545-L569) |
+| Content kind in the parent’s follow-up request | The next model call received the notification. [Request check](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L998-L1005) |
+
+Label these observations separately when diagnosing a handoff. A successful spawn response alone leaves the child’s result and its delivery unresolved.
+
 ## Research question
 
 **Does a structured handoff improve the parent's use of delegated evidence?** Give a child a versioned dataset to inspect. Supply the same finding to the parent as prose or as fields for dataset version, result, and evidence location. Keep the model and task fixed, then check whether the parent's conclusion uses the correct version and cites the supporting evidence.
@@ -38,4 +48,4 @@ The test checks that at least one captured provider request for the second turn 
 
 **Answers.** The spawn response gives the parent a child thread ID and possibly a nickname. Polling the rollout establishes that the notification has arrived before the follow-up tests whether the next request includes it.
 
-Return to the [Concepts Course](../) or use the [Source Map](../../source-map/) to locate the handoff components.
+Continue to the [Research Lab](../../research/) to design a handoff experiment, or use the [Source Map](../../source-map/) to locate the implementation.

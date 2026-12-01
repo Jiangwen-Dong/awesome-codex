@@ -54,6 +54,12 @@ In a fresh interactive session, select `$score-report` and ask for the report. F
 | A client setting, such as the requested reasoning effort | `.codex/config.toml` |
 | A repeatable procedure with a clear trigger and output | `.agents/skills/<name>/SKILL.md` |
 
+## Diagnose discovery and execution separately
+
+1. If the setting looks wrong, check `/debug-config` for the file and override that supplied it. Verify the session started in the intended project.
+2. If the skill is missing from `/skills` or the `$` picker, check its folder, filename, and YAML frontmatter, then start a fresh session.
+3. If the skill runs and the report is wrong, independently calculate `r2` and `0.60` from the scratch CSV. Discovery and correct execution are separate checks. [Inspect settings](https://learn.chatgpt.com/docs/developer-settings#inspect-your-settings) · [Skill invocation](https://learn.chatgpt.com/docs/build-skills#how-chatgpt-and-codex-use-skills)
+
 **Evidence.** With Codex CLI 0.172.0, an isolated App Server `config/read` check returned `medium` for the trusted project, `low` with the CLI override, and `low` when the project was untrusted. The `skills/list` check found the skill at its repo path. The sample report is the expected calculation from the input data. [Config read parameters](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server-protocol/src/protocol/v2/config.rs#L391-L413) · [Skills list parameters](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server-protocol/src/protocol/v2/plugin.rs#L18-L36)
 
 Continue with [MCP Integration](../mcp-integration/) to connect an external tool, or read [Prompt Construction and Tool Declarations](../../book/prompt-construction-and-tool-declarations/) to see how another part of the runtime shapes model input.

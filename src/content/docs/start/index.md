@@ -14,3 +14,9 @@ This handbook follows the public CLI harness from a user request to a model call
 | Run the CLI on a small task | [Your First Session](./first-session/) | [Project Instructions](../guides/project-instructions/), then [Configuration and Skills](../guides/configuration-and-skills/) |
 | Understand the implementation | [Architecture](../architecture/) | [The Concepts Course](../book/) |
 | Find a file, fixture, or paper | [Source Map](../source-map/) | [Resources](../resources/) |
+
+## Use the same exercise throughout
+
+Create the scratch repository once. First check the CSV answer by hand, then see how adding a project instruction or skill changes the way you ask for it. The MCP guide returns the same validation rule as a tool result, so you can test that connection separately.
+
+For an offline route, start with the [architecture](../architecture/), read the tool fixture in [One Turn, One Tool Call](../book/one-turn-one-tool-call/), and run the [Research Lab exercise](../research/#practice-on-a-tool-result) with Python 3. The source walkthroughs are pinned to a release. The CLI guides say which commands were executed and which outcomes are expected.

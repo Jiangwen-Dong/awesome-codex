@@ -14,9 +14,11 @@ const expectedPages = new Map([
   ['architecture/', 'Architecture'],
   ['book/one-turn-one-tool-call/', 'One Turn, One Tool Call'],
   ['book/prompt-construction-and-tool-declarations/', 'Prompt Construction and Tool Declarations'],
+  ['book/model-requests-and-streaming/', 'Model Requests and Streaming'],
   ['book/tool-failures-and-continuation/', 'Tool Failures and Continuation'],
   ['book/context-compaction-and-resume/', 'Context Compaction and Resume'],
   ['book/subagent-handoffs/', 'Subagent Handoffs'],
+  ['research/', 'Research Lab'],
   ['source-map/', 'Source Map'],
   ['resources/', 'Resources'],
   ['roadmap/', 'Roadmap'],
@@ -59,6 +61,12 @@ for (const [file, html] of documents) {
       assert.ok(anchors.get(targetFile).has(id), `Missing anchor from ${route}: ${value}`);
     }
   }
+}
+
+const homepage = documents.get('index.html');
+for (const route of ['book/', 'start/first-session/', 'research/']) {
+  assert.ok(homepage.includes('href="/awesome-codex/' + route + '"') || homepage.includes('href="./' + route + '"'),
+    'Missing homepage entry point for ' + route);
 }
 
 const toolChapter = documents.get('book/one-turn-one-tool-call/index.html');

@@ -89,8 +89,18 @@ Copy `result.thread.id` from the reply to request 3, substitute it for `THREAD_I
 
 Press Ctrl+C to exit App Server.
 
+## Diagnose a failed probe
+
+| Observation | Next check |
+|---|---|
+| `score_rules` is missing from `codex mcp list` | Check that registration and listing used the same temporary `CODEX_HOME`. |
+| The server is listed and `score_rule` is missing | Inspect the launcher path or tool discovery error. The server’s stdout is reserved for protocol messages. [Stdio requirements](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#stdio) |
+| Discovery works and the call fails | Reuse the returned thread ID and send the exact server and tool names with empty arguments. [Direct call parameters](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server-protocol/src/protocol/v2/mcp.rs#L215-L246) |
+
 ## Where this fits in a model turn
 
 The probe directly asks App Server to call the tool. During a model-driven turn, an exposed MCP tool enters the harness through the tool router. `McpHandler` binds the invocation to the server, passes its arguments to the MCP call path, and wraps the result for the runtime. The server’s JSON-RPC request ID identifies a protocol exchange. The model’s call ID identifies the tool result in its conversation. [Model-facing MCP handler](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/mcp.rs#L246-L295) · [Dispatch and result wrapper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/mcp.rs#L314-L353) · [Tool result IDs](../../book/one-turn-one-tool-call/#what-the-test-checks)
 
 **Evidence.** Codex CLI 0.172.0 registered the example, listed `score_rule` through App Server, and returned the expected text when called by name. The model-driven path above is traced from source. [Direct call parameters](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server-protocol/src/protocol/v2/mcp.rs#L215-L246)
+
+Continue with [Model Requests and Streaming](../../book/model-requests-and-streaming/) to see how a provider response enters the same runtime.

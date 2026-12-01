@@ -1,0 +1,40 @@
+---
+const { data } = Astro.locals.starlightRoute.entry;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<section class="home-hero" aria-labelledby="_top">
+  <div class="home-intro">
+    <a class="snapshot-link" href={base + 'source-map/'}>
+      Codex CLI 0.172.0 source snapshot
+    </a>
+    <h1 id="_top" data-page-title>{data.title}</h1>
+    <p class="home-lead">{data.hero?.tagline}</p>
+    <div class="home-actions">
+      <a class="home-action primary" href={base + 'book/'}>Start the course</a>
+      <a class="home-action secondary" href={base + 'start/first-session/'}>Run the first exercise</a>
+    </div>
+  </div>
+
+  <figure class="turn-trace">
+    <figcaption>Inside one turn</figcaption>
+    <ol>
+      <li>
+        <span>Model returns a tool call</span>
+        <code>exec_command</code>
+      </li>
+      <li>
+        <span>Codex runs the command</span>
+        <code>echo tool harness</code>
+      </li>
+      <li>
+        <span>Next model request carries the result</span>
+        <code>function_call_output</code>
+      </li>
+    </ol>
+    <div class="trace-footer">
+      <code>call_id = exec-command-tool-call</code>
+      <a href={base + 'book/one-turn-one-tool-call/#what-the-test-checks'}>See the assertion</a>
+    </div>
+  </figure>
+</section>

@@ -15,6 +15,7 @@ export default defineConfig({
       ],
       editLink: { baseUrl: 'https://github.com/Jiangwen-Dong/awesome-codex/edit/main/' },
       customCss: ['./src/styles/handbook.css'],
+      components: { Hero: './src/components/HomeHero.astro' },
       sidebar: [
         {
           label: 'Getting Started',
@@ -37,17 +38,29 @@ export default defineConfig({
           items: [
             { label: 'Course Overview', slug: 'book' },
             { label: 'Architecture', slug: 'architecture' },
-            { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
-            { label: 'Prompt Construction and Tool Declarations', slug: 'book/prompt-construction-and-tool-declarations' },
-            { label: 'Tool Failures and Continuation', slug: 'book/tool-failures-and-continuation' },
-            { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
-            { label: 'Subagent Handoffs', slug: 'book/subagent-handoffs' },
+            {
+              label: 'Inside a turn',
+              items: [
+                { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
+                { label: 'Prompt Construction', slug: 'book/prompt-construction-and-tool-declarations' },
+                { label: 'Model Requests and Streaming', slug: 'book/model-requests-and-streaming' },
+                { label: 'Tool Failures and Continuation', slug: 'book/tool-failures-and-continuation' },
+              ],
+            },
+            {
+              label: 'State and delegation',
+              items: [
+                { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
+                { label: 'Subagent Handoffs', slug: 'book/subagent-handoffs' },
+              ],
+            },
           ],
         },
         {
           label: 'Reference',
           items: [
             { label: 'Source Map', slug: 'source-map' },
+            { label: 'Research Lab', slug: 'research' },
             { label: 'Resources', slug: 'resources' },
             { label: 'Roadmap', slug: 'roadmap' },
           ],

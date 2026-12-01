@@ -14,6 +14,16 @@ When a model asks to use a tool, the Codex runtime interprets the request and de
 
 These commands illustrate interactive CLI settings. The effective permissions can depend on configuration and administrator policy. In an interactive session, use `/status` to inspect the active workspace and `/permissions` to see available choices. [Sandbox and approval combinations](https://learn.chatgpt.com/docs/agent-approvals-security#common-sandbox-and-approval-combinations)
 
+## Check the effective scope
+
+Open Codex in the scratch repo using the read-only command above. Compare the active working directory and writable roots in `/status` with the task. Then open `/permissions` to see the current options. Decide before you submit whether the task requires reading a file only or writing a specific artifact. [Inspect settings](https://learn.chatgpt.com/docs/developer-settings#inspect-your-settings)
+
+| Observation | What to examine |
+|---|---|
+| A command completes | Inspect executed arguments, exit status, and the expected artifact. |
+| A write needs approval | Read the target path and the requested operation before deciding. |
+| The command returns an error | Check its output and whether the shell actually started. Argument validation, execution, and authorization fail at different stages. |
+
 ## Read an approval request
 
 1. Identify the operation, working directory, and affected files or services.

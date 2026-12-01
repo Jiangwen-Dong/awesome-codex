@@ -35,4 +35,15 @@ History + instructions + tool schemas
 | **Tool runtime** | Converts a returned function call into a tool invocation, preserving its arguments and call ID. The execution layer applies the applicable approval and sandbox rules. [Tool router](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/router.rs#L278-L309) · [Tool orchestrator](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/orchestrator.rs#L126-L175) |
 | **History** | Records tool results for subsequent model calls. The runtime also has a path for reconstructing history from stored rollout items when a thread resumes. [Record results](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L2975-L2996) · [History reconstruction](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L191-L225) |
 
+## Choose an observation point
+
+| When you need to know… | Look at… |
+|---|---|
+| Which context and tools reached the model | The provider request’s ordered `input` and, where present, its `tools` field. [Prompt Construction](../book/prompt-construction-and-tool-declarations/) |
+| Whether the client displayed or finished an item | The emitted item lifecycle and delta events. [Model Requests and Streaming](../book/model-requests-and-streaming/) |
+| What command result the model could use | The tool-result item in the next provider request. Compare its `call_id` with the original call. [Tool-call assertion](../book/one-turn-one-tool-call/#what-the-test-checks) |
+| Which context survived reopening the thread | Reconstructed model-visible input in the first request after resume. [Compaction and Resume](../book/context-compaction-and-resume/#what-the-fixture-checks) |
+
+For the CSV exercise, the displayed score report is one observation point. The command exit status and the provider’s copy of its output are separate evidence. Start with the point that can answer your question.
+
 This diagram describes the path exercised in the first chapter. Start with [One Turn, One Tool Call](../book/one-turn-one-tool-call/) to see what the mock provider receives. Use the [source map](../source-map/) to look up a specific component.

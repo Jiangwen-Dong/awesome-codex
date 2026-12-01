@@ -31,6 +31,19 @@ Codex collects global guidance, then starts at the project root and walks down t
 
 If one part of a larger repository has its own validation command, give that directory its own instructions and start the run there. An instruction file in a child directory lies outside the startup discovery path when Codex starts at the root. [Project instruction scope](https://learn.chatgpt.com/docs/agent-configuration/agents-md#layer-project-instructions)
 
+## Inspect a nested instruction
+
+From the scratch repo root, make a subdirectory with a single extra instruction. The debug command prints the input assembled locally for the supplied prompt in Codex CLI 0.172.0. [Debug command implementation](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/cli/src/main.rs#L2235-L2244)
+
+```sh
+mkdir reports
+printf 'Include a summary table in score reports.\n' > reports/AGENTS.md
+codex debug prompt-input 'Give me the score report.' > root-input.json
+(cd reports && codex debug prompt-input 'Give me the score report.') > nested-input.json
+```
+
+Search both JSON files for `Include a summary table in score reports.` The sentence should appear in `nested-input.json`. You should see the root’s score-reporting rule in both. This checks the input available to the agent. To check whether the model follows the instruction, evaluate its report separately.
+
 ## Diagnose unexpected behavior
 
 Check the working directory, any `AGENTS.override.md` along its path, and the instructions-size budget if a file is long. Start a fresh run in the target directory when comparing different instruction files. [Discovery troubleshooting](https://learn.chatgpt.com/docs/agent-configuration/agents-md#troubleshoot-discovery-issues)
