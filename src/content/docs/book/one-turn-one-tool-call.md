@@ -48,3 +48,5 @@ The mock supplies both the tool choice and final wording. The test therefore iso
 2. Which assertion would fail if the command ran but its output was recorded under a different call ID?
 
 **Answers.** The first response proposes the call, and the second request carries the result for the next decision. The output lookup on the second request would fail to find the expected `function_call_output` item.
+
+Continue with [Prompt Construction and Tool Declarations](../prompt-construction-and-tool-declarations/) to see how the available tools reach the model in the first place.

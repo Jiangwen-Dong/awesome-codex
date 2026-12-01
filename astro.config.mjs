@@ -28,6 +28,8 @@ export default defineConfig({
           items: [
             { label: 'Project Instructions', slug: 'guides/project-instructions' },
             { label: 'Tools and Approvals', slug: 'guides/tools-and-approvals' },
+            { label: 'Configuration and Skills', slug: 'guides/configuration-and-skills' },
+            { label: 'MCP Integration', slug: 'guides/mcp-integration' },
           ],
         },
         {
@@ -36,6 +38,8 @@ export default defineConfig({
             { label: 'Course Overview', slug: 'book' },
             { label: 'Architecture', slug: 'architecture' },
             { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
+            { label: 'Prompt Construction and Tool Declarations', slug: 'book/prompt-construction-and-tool-declarations' },
+            { label: 'Tool Failures and Continuation', slug: 'book/tool-failures-and-continuation' },
             { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
             { label: 'Subagent Handoffs', slug: 'book/subagent-handoffs' },
           ],

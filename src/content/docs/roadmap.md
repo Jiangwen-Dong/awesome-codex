@@ -10,20 +10,17 @@ The [DeepSeek Harness learning path](https://deepseekdocs.com/en/docs/getting-st
 | Section | Reader task | Pages |
 |---|---|---|
 | **Getting Started** | Understand the CLI and complete a small task with a checkable answer. | [Start Here](../start/) and [Your First Session](../start/first-session/). |
-| **User Guide** | Give a repo durable guidance and understand what tools can do. | [Project Instructions](../guides/project-instructions/) and [Tools and Approvals](../guides/tools-and-approvals/). |
-| **Concepts Course** | Follow a request from the client through the agent harness. | [Architecture](../architecture/) and the [ordered walkthroughs](../book/) on tool calls, compaction, and subagent handoffs. |
+| **User Guide** | Give a repo guidance, configure tools, and verify what the client can do. | [Project Instructions](../guides/project-instructions/), [Tools and Approvals](../guides/tools-and-approvals/), [Configuration and Skills](../guides/configuration-and-skills/), and [MCP Integration](../guides/mcp-integration/). |
+| **Concepts Course** | Follow a request from the client through the agent harness. | [Architecture](../architecture/) and the [ordered walkthroughs](../book/) on prompt construction, tool outcomes, compaction, and subagent handoffs. |
 | **Reference** | Locate a function, fixture, paper, or official guide. | [Source Map](../source-map/) and [Resources](../resources/). |
 
 ## Next pages
 
 | Order | Page | Evidence to collect |
 |---|---|---|
-| 1 | **Configuration and skills** | Use a small repo to demonstrate one scoped setting and one reusable skill. Cite the configuration and skill-discovery docs for the exact behavior. |
-| 2 | **Prompt construction and tool declarations** | Show how changing the available tools changes the model request. Start with the [incremental tool catalog fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L168). |
-| 3 | **Tool failures and continuation** | Follow one failed or cancelled call. Identify which result reaches model input and when the turn ends. |
-| 4 | **MCP integration** | Use a small read-only example to show how an external tool is discovered and invoked. Link the official setup guide and place the tool in the existing call trace. |
-| 5 | **Model requests and response streaming** | Trace a serialized request and a streamed response through the client. Identify which events become conversation items. |
-| 6 | **Session history and longer-term memory** | Follow one stored record back into model input. Document its storage, retrieval, and lifetime with evidence for each path covered. |
+| 1 | **Model requests and response streaming** | Trace one serialized request and streamed response through the client. Identify which events become conversation items. |
+| 2 | **Session history and longer-term memory** | Follow one stored record back into model input. Document its storage, retrieval, and lifetime, with evidence for each path covered. |
+| 3 | **Subagent messaging and coordination** | Trace a v2 handoff and compare its message routing and scheduling with the existing v1 completion fixture. |
 
 ## Prepare each page
 
@@ -32,4 +29,4 @@ The [DeepSeek Harness learning path](https://deepseekdocs.com/en/docs/getting-st
 3. State how the evidence was obtained. An inspected fixture, an executed test, and a live trace support different claims.
 4. Link the page into the sidebar and reading order. Build the site, resolve link and anchor checks, and verify the deployed page.
 
-The first concepts series uses **Codex CLI 0.172.0** so readers can follow the same call paths and fixtures across chapters. Running those fixtures in the pinned Rust toolchain and recording the outcomes is the next verification step for the series. Keep older commit links available when a chapter is reviewed against a new release. See the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md).
+The first concepts series uses **Codex CLI 0.172.0** so readers can follow the same call paths and fixtures across chapters. The [fixture index](../source-map/#run-the-upstream-fixtures) gives the exact test filters and records the current scope of verification. Keep older commit links available when a chapter is reviewed against a new release. See the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md).

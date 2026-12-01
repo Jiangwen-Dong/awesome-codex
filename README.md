@@ -3,7 +3,8 @@
 **Codex Internals** is an independent handbook for readers who want to understand how the public Codex agent harness works. It follows real code paths, shows what the upstream tests check, and links to the exact source revision.
 
 - [Get started](https://jiangwen-dong.github.io/awesome-codex/start/) · Run a small CLI task and verify the result.
-- [Read the concepts course](https://jiangwen-dong.github.io/awesome-codex/book/) · Follow tool calls, context compaction, and subagent handoffs through the runtime.
+- [Read the concepts course](https://jiangwen-dong.github.io/awesome-codex/book/) · Follow model input, tool calls and failures, context compaction, and subagent handoffs through the runtime.
+- [Use the CLI guides](https://jiangwen-dong.github.io/awesome-codex/guides/configuration-and-skills/) · Try project configuration, skills, and a local MCP tool.
 - [Explore the architecture](https://jiangwen-dong.github.io/awesome-codex/architecture/) · See how the main runtime components fit together.
 - [Find the source](https://jiangwen-dong.github.io/awesome-codex/source-map/) · Go directly to a file or function.
 - [Browse resources](src/content/docs/resources.md) · Read an annotated list of official references, tests, and papers.

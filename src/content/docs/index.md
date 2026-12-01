@@ -28,8 +28,8 @@ The first chapter follows this loop through an upstream test that matches a shel
 | Where to start | What you will find |
 |---|---|
 | [Your First Session](./start/first-session/) | Run a small CLI task and check its result. |
-| [Project Instructions](./guides/project-instructions/) and [Tools and Approvals](./guides/tools-and-approvals/) | Reuse repo guidance and understand tool permissions. |
-| [Concepts Course](./book/) | Learn the architecture, then trace tool calls, compaction, and subagent handoffs. |
+| [Project Instructions](./guides/project-instructions/) and [Tools and Approvals](./guides/tools-and-approvals/) | Reuse repo guidance and understand tool permissions. See also [Configuration and Skills](./guides/configuration-and-skills/) and [MCP Integration](./guides/mcp-integration/). |
+| [Concepts Course](./book/) | Learn how prompts, tool results, context compaction, and subagent handoffs shape model input. |
 | [Source Map](./source-map/) | Find the files and tests behind a specific mechanism. |
 
 Codex Internals is an independent community handbook about the public Codex implementation.

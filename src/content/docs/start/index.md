@@ -11,6 +11,6 @@ This handbook follows the public CLI harness from a user request to a model call
 
 | I want to… | Start with | Then read |
 |---|---|---|
-| Run the CLI on a small task | [Your First Session](./first-session/) | [Project Instructions](../guides/project-instructions/) and [Tools and Approvals](../guides/tools-and-approvals/) |
+| Run the CLI on a small task | [Your First Session](./first-session/) | [Project Instructions](../guides/project-instructions/), then [Configuration and Skills](../guides/configuration-and-skills/) |
 | Understand the implementation | [Architecture](../architecture/) | [The Concepts Course](../book/) |
 | Find a file, fixture, or paper | [Source Map](../source-map/) | [Resources](../resources/) |

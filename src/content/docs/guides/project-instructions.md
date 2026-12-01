@@ -35,4 +35,4 @@ If one part of a larger repository has its own validation command, give that dir
 
 Check the working directory, any `AGENTS.override.md` along its path, and the instructions-size budget if a file is long. Start a fresh run in the target directory when comparing different instruction files. [Discovery troubleshooting](https://learn.chatgpt.com/docs/agent-configuration/agents-md#troubleshoot-discovery-issues)
 
-Project instructions describe how to work. See [Tools and Approvals](../tools-and-approvals/) for how the runtime controls actions.
+Read [Tools and Approvals](../tools-and-approvals/) for runtime permissions or [Configuration and Skills](../configuration-and-skills/) to turn the score-report procedure into a reusable skill.

@@ -8,9 +8,13 @@ const expectedPages = new Map([
   ['start/first-session/', 'Your First Session'],
   ['guides/project-instructions/', 'Project Instructions'],
   ['guides/tools-and-approvals/', 'Tools and Approvals'],
+  ['guides/configuration-and-skills/', 'Configuration and Skills'],
+  ['guides/mcp-integration/', 'MCP Integration'],
   ['book/', 'Concepts Course'],
   ['architecture/', 'Architecture'],
   ['book/one-turn-one-tool-call/', 'One Turn, One Tool Call'],
+  ['book/prompt-construction-and-tool-declarations/', 'Prompt Construction and Tool Declarations'],
+  ['book/tool-failures-and-continuation/', 'Tool Failures and Continuation'],
   ['book/context-compaction-and-resume/', 'Context Compaction and Resume'],
   ['book/subagent-handoffs/', 'Subagent Handoffs'],
   ['source-map/', 'Source Map'],
@@ -26,7 +30,9 @@ const documents = new Map(
 );
 
 for (const [route, title] of expectedPages) {
-  assert.ok(documents.get(`${route}index.html`)?.includes(title), `Expected ${title} at ${route || '/'}`);
+  const html = documents.get(`${route}index.html`);
+  const heading = html?.match(/<h1\b[^>]*>([^<]*)<\/h1>/)?.[1];
+  assert.equal(heading, title, `Unexpected heading at ${route || '/'}`);
 }
 
 const anchors = new Map();

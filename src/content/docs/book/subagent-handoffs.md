@@ -10,11 +10,11 @@ In [One Turn, One Tool Call](../one-turn-one-tool-call/), a shell command return
 ## Follow the handoff
 
 ```text
-Parent model → spawn_agent("child: do work") → child thread starts
-Parent model ← spawn result with child thread ID
-Child model  → "child done" → child reaches a terminal status
-Parent history ← subagent notification
-User follow-up → parent model request includes the notification
+Spawn call → child thread starts
+           ├→ spawn result with child thread ID → parent can continue
+           └→ child reaches terminal status → notification enters parent history
+
+Later user follow-up → parent model request includes the notification
 ```
 
 1. **Start the child.** The v1 spawn handler puts the delegated input, parent thread ID, and parent turn ID in a `SpawnRequest`. On success, the tool response contains the new child thread ID and an optional nickname. The parent can continue its own turn with that response. [Spawn request](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs#L105-L150) · [Spawn result](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs#L208-L220)
