@@ -19,10 +19,15 @@ export default defineConfig({
         { label: 'Architecture', slug: 'architecture' },
         {
           label: 'The book',
-          items: [{ label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' }],
+          items: [
+            { label: 'Reading Order', slug: 'book' },
+            { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
+            { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
+          ],
         },
         { label: 'Source Map', slug: 'source-map' },
         { label: 'Resources', slug: 'resources' },
+        { label: 'Roadmap', slug: 'roadmap' },
       ],
     }),
   ],

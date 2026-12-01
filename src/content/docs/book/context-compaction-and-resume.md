@@ -1,0 +1,48 @@
+---
+title: Context Compaction and Resume
+description: Follow a Codex thread from a compacted history checkpoint to its next model request after reopening.
+---
+
+After [One Turn, One Tool Call](../one-turn-one-tool-call/), the next question is what happens when the history used to build a request is compacted and the thread is later reopened.
+
+**Source snapshot.** [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The evidence in this chapter comes from inspecting the implementation and the upstream integration test. The fixture supplies scripted model responses.
+
+## Three pieces of state
+
+| State | What it holds |
+|---|---|
+| **Model-visible history** | The ordered input items that feed the next request. The turn loop takes a fresh snapshot before sending one. [Request input](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L657-L673) |
+| **Rollout** | The persisted stream of thread records. The resume path reads these records to reconstruct the thread’s model-visible history. [Reconstruction entry](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L191-L225) |
+| **Compaction checkpoint** | A rollout record that can contain the replacement history, its context-window number, and resume metadata. [CompactedItem](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/history/src/lib.rs#L549-L568) |
+
+The useful distinction is between **producing the replacement history** and **reconstructing it later**. The test examines the second boundary by comparing the request input on both sides of a resume.
+
+## Follow the implementation
+
+1. **Request compaction.** The fixture submits `Op::Compact` and waits for the compact turn to complete. Its mock provider answers the summary request with a fixed string. The production dispatcher also has provider-backed and token-budget branches. This walkthrough follows the local, model-backed branch used in the fixture. [Test helper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L652-L658) · [Scripted summary](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L535-L546) · [Compaction dispatch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tasks/compact.rs#L52-L93)
+2. **Build the replacement.** The local compactor snapshots history and adds the summarization request to the input it sends. The replacement starts with always-retained items and adds eligible recent user content under a token budget. It also includes the summary and refreshed context. [Summarization input](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/compact.rs#L285-L321) · [Retention logic](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/compact.rs#L733-L786) · [Assemble the replacement](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/compact.rs#L393-L470)
+3. **Install and record it.** `replace_compacted_history` installs the new item list and captures a copy in the `CompactedItem`. The persistence call writes that checkpoint alongside its world-state and turn-context records. [Install and construct the checkpoint](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/mod.rs#L5076-L5109) · [Persist rollout items](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/mod.rs#L5128-L5142)
+4. **Reconstruct on resume.** When the newest checkpoint qualifies as a replay boundary, reconstruction can begin at its replacement history and replay the later records. The boundary check requires a replacement and a window number, plus resume metadata for non-paginated histories. If that shortcut is unavailable, reconstruction considers the full supplied rollout when selecting what to replay. [Boundary selection](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L62-L92) · [Replay input selection](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L258-L264) · [Restore replacement and replay later records](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L525-L577)
+
+## What the fixture checks
+
+The test sends `hello world`, requests compaction, then sends `AFTER_COMPACT`. It shuts down the thread, reopens it from the recorded rollout path, and sends `AFTER_RESUME`. It also forks at the selected user-message boundary and sends `AFTER_FORK` on that branch. [Fixture flow](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L196-L233) · [Resume helper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L661-L689)
+
+```text
+Before shutdown  [retained prefix, hello world, summary, AFTER_COMPACT]
+After resume     [same input prefix, later items, AFTER_RESUME]
+After fork       [same input prefix, branch-specific later items, AFTER_FORK]
+```
+
+This is a schematic of the input comparison. The test removes empty user messages and the compaction prompt before comparison, aligns the fork’s thread-scoped first item ID, and checks that the normalized post-compaction input is a prefix of both later requests. It separately checks the observed user-message order and the last message on each path. This is evidence about history reconstruction for the scripted fixture. Summary fidelity remains a separate evaluation question. [Normalization](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L166-L191) · [Prefix assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L235-L265) · [Message assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L267-L328)
+
+## Research question
+
+**Which facts need to survive a context boundary verbatim?** Give an agent a versioned file and a known decision that depends on that version. Compare full-history continuation, summary-only continuation, and a summary with the version retained as a structured field. Measure whether the next action uses the correct version, keeping the model and task fixed.
+
+## Check your understanding
+
+1. Why does the test inspect the request after reopening the thread?
+2. Could the prefixes match even if the summary omitted a key fact?
+
+**Answers.** The request reveals what the next model call actually received after reconstruction. A fixed summary can survive reconstruction exactly while omitting task-critical information from the original history.

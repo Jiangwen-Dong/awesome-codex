@@ -7,7 +7,7 @@ Follow one implementation path, one upstream test, and one question that the evi
 - Give the Codex surface, release, and exact commit. Use commit-pinned links to the relevant files and line ranges.
 - State whether you inspected the source, ran the upstream test, or reproduced a runtime trace. If you ran a check, record the command, environment, and outcome.
 - Cite papers for research context. Use the implementation and tests for claims about Codex.
-- Add completed chapters to the sidebar in `astro.config.mjs` and keep the source map current when a relevant entry moves.
+- Add completed chapters to the [reading order](src/content/docs/book/index.md) and sidebar in `astro.config.mjs`. Update the [roadmap](src/content/docs/roadmap.md) and source map when the new chapter affects either one.
 
 ## Suggest a resource
 

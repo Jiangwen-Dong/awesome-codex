@@ -6,7 +6,7 @@ hero:
   tagline: Follow a Codex turn through the Rust source and see what the tests verify.
   actions:
     - text: Read the book
-      link: /awesome-codex/book/one-turn-one-tool-call/
+      link: /awesome-codex/book/
     - text: Browse resources
       link: /awesome-codex/resources/
       variant: minimal
@@ -28,7 +28,7 @@ The first chapter follows this loop through an upstream test that matches a shel
 | Where to start | What you will find |
 |---|---|
 | [Architecture](./architecture/) | How the client, turn loop, model, tools, and history exchange information. |
-| [One Turn, One Tool Call](./book/one-turn-one-tool-call/) | The first walkthrough, from a proposed command to the next model request. |
+| [The Book](./book/) | Follow a tool call, then see what happens when a compacted thread resumes. |
 | [Source Map](./source-map/) | The files and functions that answer common implementation questions. |
 
 Codex Internals is an independent community handbook about the public Codex implementation.

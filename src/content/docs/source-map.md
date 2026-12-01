@@ -15,4 +15,4 @@ Each pointer targets [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d
 | Where do child agents start and report completion? | Start with the spawn entry point and the helper that notifies a parent of a child’s terminal turn. [Spawn](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agent/control/spawn.rs#L208-L223) · [Parent notification](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agent/control/completion.rs#L28) |
 | Where can I see an end-to-end assertion? | The tool harness fixture reads the second model request and looks for a command result under the original call ID. [Tool harness test](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L64-L136) |
 
-For the full trace, read [One Turn, One Tool Call](../book/one-turn-one-tool-call/).
+Read [One Turn, One Tool Call](../book/one-turn-one-tool-call/) for the tool path and [Context Compaction and Resume](../book/context-compaction-and-resume/) for replay from a checkpoint.
