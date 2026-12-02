@@ -33,8 +33,8 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 | Module | Start with | What you’ll trace |
 |---|---|---|
 | Model and prompt | [Prompt Construction](./book/prompt-construction-and-tool-declarations/) · [Response Streaming](./book/model-requests-and-streaming/) | Request fields, tool schemas, and streamed event identity. |
-| Tools and policy | [Tools and Approvals](./guides/tools-and-approvals/) · [Tool Failures](./book/tool-failures-and-continuation/) | How the harness runs a tool and returns rejected arguments to the model. |
-| Turn control | [Steering an Active Turn](./book/steering-an-active-turn/) | How a new user message enters an active turn and reaches a later model request. |
+| Tools and policy | [Tools and Approvals](./guides/tools-and-approvals/) · [Tool Failures](./book/tool-failures-and-continuation/) | Execution, argument validation, approval replies, and hook outcomes. |
+| Turn control | [Steering an Active Turn](./book/steering-an-active-turn/) | How steering reaches a later request and interruption resolves a pending approval. |
 | Context, history, and memory | [Compaction and Resume](./book/context-compaction-and-resume/) · [Session History and Memory](./book/session-history-and-memory/) | What survives a checkpoint, what resume restores, and how local memory contributes to a new thread. |
 | Workflow and extensions | [Subagent Handoffs](./book/subagent-handoffs/) · [Configuration and Skills](./guides/configuration-and-skills/) · [MCP Integration](./guides/mcp-integration/) | Child results, reusable instructions, and external tools. |
 

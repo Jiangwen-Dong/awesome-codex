@@ -71,10 +71,24 @@ for (const route of ['book/', 'start/first-session/', 'research/']) {
     'Missing homepage entry point for ' + route);
 }
 
+// The overview's checkpoint order and the actual pagination must agree.
+const courseRoutes = [...expectedPages.keys()].filter(route => route === 'architecture/' || route.startsWith('book/'));
 const course = documents.get('book/index.html');
-const finalChapter = documents.get('book/subagent-handoffs/index.html');
-assert.ok(!/<a\b[^>]*\brel="prev"/.test(course), 'Course overview should start the course');
-assert.ok(!/<a\b[^>]*\brel="next"/.test(finalChapter), 'Final chapter should end the course');
+const checkpointRoutes = Array.from(course.matchAll(/<a\b[^>]*\bhref="([^"]+#(?:check-your-understanding|choose-the-right-check))"/g), match => {
+  const url = new URL(match[1], new URL('book/', base));
+  return url.pathname.slice(base.pathname.length);
+});
+assert.deepEqual(checkpointRoutes, courseRoutes.slice(2), 'Unexpected course checkpoint sequence');
+
+for (const [index, route] of courseRoutes.entries()) {
+  const html = documents.get(route + 'index.html');
+  const links = Array.from(html.matchAll(/<a\b[^>]*>/g), match => match[0]);
+  for (const [direction, neighbor] of [['prev', courseRoutes[index - 1]], ['next', courseRoutes[index + 1]]]) {
+    const actual = links.filter(link => link.includes(`rel="${direction}"`))
+      .map(link => new URL(link.match(/\bhref="([^"]+)"/)[1], new URL(route, base)).href);
+    assert.deepEqual(actual, neighbor ? [new URL(neighbor, base).href] : [], `Unexpected ${direction} link at ${route}`);
+  }
+}
 
 const notFound = readFileSync('dist/404.html', 'utf8');
 assert.ok(notFound.includes('Page not found'), 'Missing custom 404');

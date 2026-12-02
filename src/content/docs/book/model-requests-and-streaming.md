@@ -13,7 +13,7 @@ A client can display text before Codex has a completed assistant message to reco
 |---|---|
 | Provider response | One response to a model request. A turn can require a second request when a tool result becomes available. [Tool-call fixture](../one-turn-one-tool-call/#what-the-test-checks) |
 | Output item | One message, tool request, or other unit in that response. The text fixture uses the same message item ID at start and completion. [Item assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/items.rs#L427-L456) |
-| Codex turn | The runtime’s processing of one submission. The fixture’s delta event identifies the thread, turn, and item together. [Delta event](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L2758-L2768) |
+| Codex turn | A unit of runtime work that can accept additional user input through steering. The fixture’s delta event identifies the thread, turn, and item together. [Delta event](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L2758-L2768) |
 
 ## Follow the stream
 
@@ -26,7 +26,16 @@ A client can display text before Codex has a completed assistant message to reco
 
 The mock provider starts message `msg-1`, streams the text `streamed response`, completes that message with its full text, and then completes the response. The test waits for a started item, a text delta, and a completed item. It checks the delta’s exact text and thread, turn, and item IDs. It also checks that the completed item has the same ID as the started item. These assertions establish identity across the core event sequence. Inspect the recording code separately for the history claim. [Fixture input](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/items.rs#L399-L425) · [Fixture assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/items.rs#L427-L458)
 
-The successful SSE fixture measures item identity. A separate fallback fixture counts four WebSocket upgrade attempts and two HTTP Responses requests across two turns under its scripted retry settings. Use that fixture to see how transport attempts affect request counts. [Fallback fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/websocket_fallback.rs#L254-L298)
+## Count transport attempts during recovery
+
+The retry handler checks whether the stream error is retryable. On the bounded retry path, a required HTTP fallback or an exhausted retry budget can switch the session away from WebSockets. The model client disables WebSockets for that session and clears its cached WebSocket connection. [Retry decision](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/responses_retry.rs#L102-L115) · [Transport switch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/responses_retry.rs#L135-L162) · [Session state](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/client.rs#L865-L885)
+
+| What you count | What each fixture observes |
+|---|---|
+| Network attempts | With two stream retries and zero HTTP request retries configured, the two-turn fixture counts **four GETs and two POSTs** on `/responses`. Its comments attribute the GETs to a prewarm, an initial attempt, and two retries on the first turn. The assertions check aggregate counts across both turns. [Setup and assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/websocket_fallback.rs#L267-L298) |
+| Client-visible retry events | A separate single-turn fixture checks the messages emitted before completion. The release build reports the second reconnect. The debug build reports both. Counting those messages will undercount attempts in the release build. [Reporting rule](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/responses_retry.rs#L159-L178) · [Event assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/websocket_fallback.rs#L228-L248) |
+
+For a latency experiment, record transport attempts at the server and timestamp the client’s first delta separately. A connection attempt, a completed Responses request, and a user-visible turn measure different pieces of work.
 
 ## Research question
 
@@ -36,7 +45,8 @@ How does an event consumer behave when a stream breaks between the last text del
 
 1. Which identifiers let a client attach a delta to the right item?
 2. If the stream shows text, which event tells you that the item has finished?
+3. Why would a release client show fewer reconnect messages than the server saw connection attempts?
 
-**Answers.** Use the thread, turn, and item IDs in the core delta. For the text fixture, check the completed item event with the same item ID.
+**Answers.** Use the thread, turn, and item IDs in the core delta. For the text fixture, check the completed item event with the same item ID. The release build suppresses the first WebSocket retry notice, and a prewarm can also generate a network attempt.
 
 Continue with [Tool Failures and Continuation](../tool-failures-and-continuation/) to follow a completed tool call that yields a validation error.

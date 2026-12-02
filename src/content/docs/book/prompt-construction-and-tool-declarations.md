@@ -5,7 +5,7 @@ description: Trace where Codex serializes instructions and tool schemas, then in
 
 The [tool-call chapter](../one-turn-one-tool-call/) starts when a model requests a tool. Here we follow what Codex sends before the model can make that choice. A prompt in the harness includes ordered conversation items, tool specifications, instructions, and response settings. [Prompt fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/client_common.rs#L21-L47)
 
-**Evidence.** Source, upstream assertions, and their checked-in request snapshot inspected for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). This page compares two branches exercised by the same scripted test.
+**Evidence.** Source, upstream assertions, and their checked-in request snapshot inspected for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The fixture varies both the provider configuration and the serialization mode. Its regular OpenAI Responses case disables incremental tools, while regular Responses cases for other providers exercise incremental declarations. Read the parameter values before applying a snapshot to a specific configuration. [Fixture cases](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L155-L175)
 
 ## Where the declarations go
 
@@ -27,7 +27,7 @@ It compares the first four requests pairwise and requires each earlier `input` t
 
 ## Compare requests two and three
 
-Read the recorded Regular Responses snapshot side by side with the fixture. Request two adds a user message while retaining the current catalog. Request three changes the model entry and appends a declaration for `functions.exec`. Check the model setting, the old input prefix, the updated declaration, and the replacement instructions in that order. [Snapshot excerpt](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/snapshots/all__suite__scenarios__incremental_tools__incremental_tools_regular_responses.snap#L44-L89)
+Read the recorded Regular Responses snapshot side by side with the fixture. Request two adds the user message at index 05. In request three, indices 00–05 are still present. Item 06 announces an update, 07 declares the changed `functions.exec`, 08 carries the replacement instructions, and 09 holds the new user message. To reconstruct the available tools at item 09, apply the new definition to the earlier catalog. Item 07 alone contains only the change. [Snapshot excerpt](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/snapshots/all__suite__scenarios__incremental_tools__incremental_tools_regular_responses.snap#L44-L89)
 
 ## Research question
 

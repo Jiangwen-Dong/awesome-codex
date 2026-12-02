@@ -21,9 +21,9 @@ The source course follows [Codex CLI 0.172.0](https://github.com/openai/codex/tr
 
 Each [course checkpoint](https://jiangwen-dong.github.io/awesome-codex/book/) links to a question you can answer from the evidence. The delegation chapter shows why the requesting sibling sees a completion event while a later model request from the root carries the worker’s result. [V2 peer follow-up](https://jiangwen-dong.github.io/awesome-codex/book/subagent-handoffs/#route-a-v2-peer-follow-up)
 
-The [roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/#next-pages) covers the next chapter, the next lab, and how the evidence will be checked when the source version changes. The [resource index](https://jiangwen-dong.github.io/awesome-codex/resources/) links official references and research papers by use case.
+The [roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/#next-pages) lists open experiments and how the evidence will be checked when the source version changes. The [resource index](https://jiangwen-dong.github.io/awesome-codex/resources/) links official references and research papers by use case.
 
-The [evidence review](https://jiangwen-dong.github.io/awesome-codex/source-map/#what-the-evidence-leaves-open) records where the current assertions are narrow. The [pinned CLI probes](https://jiangwen-dong.github.io/awesome-codex/research/#run-the-pinned-cli-against-a-scripted-provider) let you reproduce the tool-result and seeded-memory observations locally.
+The [evidence review](https://jiangwen-dong.github.io/awesome-codex/source-map/#what-the-evidence-leaves-open) records where the current assertions are narrow. The [pinned CLI probes](https://jiangwen-dong.github.io/awesome-codex/research/#run-the-pinned-cli-against-a-scripted-provider) let you reproduce tool success, validation failure, and seeded-memory delivery locally.
 
 ## Build locally
 

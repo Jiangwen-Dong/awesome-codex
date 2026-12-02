@@ -23,6 +23,16 @@ A tool may be running when a user adds a clarification. App Server’s `turn/ste
 
 The fixture measures input delivery during an active turn. It scripts the final answer. To study how a model responds to a mid-turn correction, keep the original task and timing fixed, vary only the steering text, and score the model’s first action after it receives the new input. [Run the upstream fixture](../../source-map/#run-the-app-server-steering-fixture)
 
+## Interrupt a turn with a pending approval
+
+Suppose the client has received an approval request for a command, and the user chooses to stop the turn. The client sends `turn/interrupt` with the thread and turn IDs. The fixture follows the pending approval across three observations. [Pending request and interrupt](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/tests/suite/v2/turn_interrupt.rs#L315-L335)
+
+1. The `serverRequest/resolved` notification carries the original approval **request ID** and thread ID. This lets the client dismiss the correct pending prompt.
+2. The `turn/completed` notification reports `Interrupted` on the thread.
+3. The replayed trace identifies the tool call by **item ID** (`call_sleep_approval`) and records execution status `Aborted`. [Notification and trace assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/tests/suite/v2/turn_interrupt.rs#L337-L365)
+
+These observations answer three different questions. Did the pending request close? How did the turn end? What status was recorded for the command? The fixture interrupts while approval is pending. Interruption after a command has already produced side effects needs its own test.
+
 ## Check your understanding
 
 1. Which ID prevents a delayed client request from steering a different turn?

@@ -13,9 +13,9 @@ Create `.codex/config.toml` at the scratch repository root.
 model_reasoning_effort = "medium"
 ```
 
-Start Codex from the repository and mark the scratch project trusted if prompted. Run `/debug-config` to inspect the configuration layers. The project file should appear in the stack. For a model that supports it, this setting requests medium reasoning effort. Its effect depends on the selected model and the applicable managed requirements. [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Inspect settings](https://learn.chatgpt.com/docs/developer-settings#inspect-your-settings)
+Start Codex from the repository and mark the scratch project trusted if prompted. Run `/debug-config` to inspect the configuration layers. Check that the project file appears as an enabled layer. In `/status`, read the reasoning effort alongside the model name. For a model that supports it, this setting requests medium reasoning effort. Its effect depends on the selected model and the applicable managed requirements. [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic) · [Inspect settings](https://learn.chatgpt.com/docs/developer-settings#inspect-your-settings)
 
-Start a fresh session with an explicit override and inspect the layers again.
+Start a fresh session with an explicit override and compare the effort shown by `/status` with the first session, keeping the model fixed.
 
 ```sh
 codex -c 'model_reasoning_effort="low"'
@@ -46,7 +46,7 @@ description: Validate scores.csv and report invalid rows and the mean of valid s
 4. Name the input file and keep it unchanged.
 ```
 
-In a fresh interactive session, select `$score-report` and ask for the report. For the scratch CSV, expect `r2` and `0.60`. The skill’s name and description support discovery. Its body describes the procedure Codex reads when it uses the skill. [Build skills and local discovery](https://learn.chatgpt.com/docs/build-skills)
+In a fresh interactive session, enter `$score-report Give me the score report for scores.csv.` in the composer. For the scratch CSV, expect `r2` and `0.60`. The skill’s name and description support discovery. Its body describes the procedure Codex reads when it uses the skill. [Build skills and local discovery](https://learn.chatgpt.com/docs/build-skills)
 
 | Use | Put it in |
 |---|---|

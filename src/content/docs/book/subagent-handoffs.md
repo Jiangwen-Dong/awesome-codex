@@ -50,6 +50,10 @@ The v2 fixture creates two children of the root thread, `/root/requester` and `/
 
 This walkthrough follows the fixture’s `live` case. The test enables v2 explicitly and uses scripted model responses. In the `live` case, the worker assertion leaves the exact message payload and the worker request’s `parent_turn_id` unchecked. The `reloaded_sleep` case checks the parent turn ID on a separate wake request. [Case-specific assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3183-L3249) The [fixture index](../../source-map/#run-the-upstream-fixtures) gives the command filter. [Fixture setup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L2978-L3008)
 
+### Can a worker start a new task on the root?
+
+The two v2 tools treat `/root` differently. In the `send_message` handler test, the captured communication names the child as author and the root as recipient, with `trigger_turn` set to false. In the `followup_task` test, the same target produces an error and the root receives neither communication nor an interrupt. These assertions check which operations the handler submits. To check when the root sees queued content, inspect its later provider request in the peer fixture above. [Queued message](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents_tests.rs#L1362-L1387) · [Rejected follow-up](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents_tests.rs#L1436-L1468)
+
 ## Research question
 
 **Does a structured handoff improve the parent's use of delegated evidence?** Give a child a versioned dataset to inspect. Supply the same finding to the parent as prose or as fields for dataset version, result, and evidence location. Keep the model and task fixed, then check whether the parent's conclusion uses the correct version and cites the supporting evidence.

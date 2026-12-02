@@ -41,7 +41,7 @@ def response(response_id, item):
     ).encode()
 
 
-def run_probe(codex, scripted_responses, use_memories=False, seed_summary=False):
+def run_probe(codex, scripted_responses, use_memories=False, seed_summary=False, enable_plan=False):
     requests = []
 
     class Provider(BaseHTTPRequestHandler):
@@ -81,6 +81,8 @@ enabled = false
 [features]
 enable_request_compression = false
 memories = {str(seed_summary).lower()}
+[tools.update_plan]
+enabled = {str(enable_plan).lower()}
 [memories]
 version = "v1"
 generate_memories = false
@@ -150,6 +152,32 @@ def check_tool_call(codex):
     print("PASS: two provider requests and one completed CLI turn")
 
 
+def check_plan_error(codex):
+    call_id = "plan-tool-invalid"
+    call = {
+        "type": "response.output_item.done",
+        "item": {
+            "type": "function_call",
+            "call_id": call_id,
+            "name": "update_plan",
+            "arguments": json.dumps({"explanation": "Missing plan data"}),
+        },
+    }
+    first, second = run_probe(
+        codex, [response("resp-1", call), response("resp-2", FINAL_MESSAGE)], enable_plan=True,
+    )
+    if not any(tool.get("name") == "update_plan" for tool in first["tools"]):
+        raise SystemExit("FAIL: expected update_plan in the first tool catalog")
+    outputs = [
+        item["output"] for item in second["input"]
+        if item.get("type") == "function_call_output" and item.get("call_id") == call_id
+    ]
+    if len(outputs) != 1 or "failed to parse function arguments" not in outputs[0]:
+        raise SystemExit(f"FAIL: expected a matching plan validation error, got {outputs!r}")
+    print(f"PASS: {call_id} returned {outputs[0]}")
+    print("PASS: two provider requests and one completed CLI turn")
+
+
 def check_memory(codex):
     for enabled in (True, False):
         request, = run_probe(
@@ -168,7 +196,7 @@ def check_memory(codex):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("probe", choices=("tool-call", "memory"))
+    parser.add_argument("probe", choices=("tool-call", "plan-error", "memory"))
     parser.add_argument("codex", help="Path to the native Codex CLI 0.172.0 executable")
     args = parser.parse_args()
     codex = shutil.which(args.codex)
@@ -177,6 +205,8 @@ def main():
     codex = str(Path(codex).absolute())
     if args.probe == "tool-call":
         check_tool_call(codex)
+    elif args.probe == "plan-error":
+        check_plan_error(codex)
     else:
         check_memory(codex)
 

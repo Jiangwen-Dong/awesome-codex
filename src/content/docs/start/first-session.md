@@ -68,7 +68,9 @@ with open(sys.argv[1], encoding="utf-8") as trace:
     for line in trace:
         event = json.loads(line)
         kind = event["type"]
-        if kind in ("turn.failed", "error"):
+        if kind == "error":
+            print(event.get("message", "CLI error"), file=sys.stderr)
+        elif kind == "turn.failed":
             raise SystemExit(f"Incomplete trace ({kind}): {sys.argv[1]}")
         if kind == "turn.completed":
             completed = True
@@ -84,14 +86,14 @@ if not completed:
 print("turn.completed")
 PYTHON
 else
-  status=$?
-  printf 'Codex exited %s. Captured stdout: %s\n' "$status" "$trace_file" >&2
-  (exit "$status")
+  codex_exit_code=$?
+  printf 'Codex exited %s. Captured stdout: %s\n' "$codex_exit_code" "$trace_file" >&2
+  (exit "$codex_exit_code")
 fi
 ```
 
-The block preserves a nonzero Codex exit status and reports the path to the captured stdout. When Codex exits successfully, the parser requires a `turn.completed` event. An `item.completed` event can describe a failed command, so check its `status` and `exit_code`. If the model used no shell command, inspect the final message and compare it with the expected answer. These are CLI events for the client. The [streaming chapter](../../book/model-requests-and-streaming/) traces the separate provider stream. [Pinned CLI event types](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L10-L36) · [Command item fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L135-L166)
+The block preserves a nonzero Codex exit status and reports the path to the captured stdout. A retry can emit an `error` diagnostic and still complete. The parser prints that diagnostic, checks for `turn.failed`, and requires a final `turn.completed` for this single-turn exercise. [CLI error handling](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/lib.rs#L1531-L1547) · [JSON event emission](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L451-L462) An `item.completed` event can describe a failed command, so check its `status` and `exit_code`. If the model used no shell command, inspect the final message and compare it with the expected answer. These are CLI events for the client. The [streaming chapter](../../book/model-requests-and-streaming/) traces the separate provider stream. [Pinned CLI event types](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L10-L36) · [Command item fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L135-L166)
 
-**Evidence.** The scratch setup, checksum, and expected CSV calculation were checked locally. The trace reader was tested with synthetic CLI events and process failures. The example prompts are for your signed-in Codex CLI session.
+**Evidence.** The scratch setup, checksum, and expected CSV calculation were checked locally. Bash and Zsh checks used synthetic traces for a recovered error, a missing completion, and a failed turn. A fourth check verified that the block preserves a nonzero CLI exit. The example prompts are for your signed-in Codex CLI session.
 
 Continue with [Project Instructions](../../guides/project-instructions/) to make the validation rule reusable, or read [One Turn, One Tool Call](../../book/one-turn-one-tool-call/) to trace a command result through the Rust implementation.

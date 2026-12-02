@@ -3,7 +3,7 @@ title: Architecture
 description: The main components of the Codex CLI harness and how they exchange information.
 ---
 
-This overview follows the public [Codex CLI 0.172.0 source tree](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). A **thread** carries conversation state. A **turn** handles one submission and may make multiple model requests while it runs. [App Server turn entry](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/src/request_processors/turn_processor.rs#L722-L763) · [Core turn loop](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L657-L745)
+This overview follows the public [Codex CLI 0.172.0 source tree](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). A **thread** carries conversation state. A **turn** starts with an input, can receive more input through steering, and may make several model requests before it completes. [App Server turn entry](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/src/request_processors/turn_processor.rs#L722-L763) · [Core turn loop](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L657-L745)
 
 ## How a turn moves through the harness
 
@@ -40,7 +40,7 @@ History + instructions + tool schemas
 | When you need to know… | Look at… |
 |---|---|
 | Which context and tools reached the model | The provider request’s ordered `input` and, where present, its `tools` field. [Prompt Construction](../book/prompt-construction-and-tool-declarations/) |
-| Whether the client displayed or finished an item | The emitted item lifecycle and delta events. [Model Requests and Streaming](../book/model-requests-and-streaming/) |
+| Which text and item updates core made available to a client | The emitted item lifecycle and delta events. To verify what a particular UI displayed, inspect that client as well. [Model Requests and Streaming](../book/model-requests-and-streaming/) |
 | What command result the model could use | The tool-result item in the next provider request. Compare its `call_id` with the original call. [Tool-call assertion](../book/one-turn-one-tool-call/#what-the-test-checks) |
 | Whether an active turn received a new user message | Match the steering reply’s turn ID, the notification’s client message ID, and the user item in a later provider request. [Steering an Active Turn](../book/steering-an-active-turn/) |
 | Which context survived reopening the thread | Reconstructed model-visible input in the first request after resume. [Compaction and Resume](../book/context-compaction-and-resume/#what-the-fixture-checks) |

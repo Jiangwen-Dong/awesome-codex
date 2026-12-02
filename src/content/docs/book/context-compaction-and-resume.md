@@ -3,7 +3,7 @@ title: Context Compaction and Resume
 description: Follow a Codex thread from a compacted history checkpoint to its next model request after reopening.
 ---
 
-The first three chapters follow the inputs and outputs within a turn. This chapter follows the history across a different boundary. Codex compacts the context, then reopens the thread and builds a new model request.
+The preceding chapters follow work within an active turn. This chapter follows the history across a different boundary. Codex compacts the context, then reopens the thread and builds a new model request.
 
 **Source snapshot.** [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The evidence in this chapter comes from inspecting the implementation and the upstream integration test. The fixture supplies scripted model responses.
 
@@ -44,7 +44,7 @@ The separate `paginated_compaction_cold_resume_from_bounded_suffix` fixture chec
 
 ## Decide what to compare
 
-The later requests have distinct purposes. The resumed request carries state from the saved rollout. The fork request ends with its branch prompt after applying the boundary. Check the common prefix first, then inspect each request’s last user message. A prefix match alone leaves the order of the later items open. [Prefix and order assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L235-L328)
+Start with the request containing `AFTER_COMPACT`. Its input was captured before the provider returned the answer to that prompt. After checking the common normalized prefix, inspect the remaining user text before `AFTER_RESUME` or `AFTER_FORK`. The assertion allows zero or more whole repeats of the seeded user prefix. For example, if the seed were `[A, B]`, a suffix of `[A, B]` would pass this check, while `[A]` would fail. With an empty seed, the suffix must also be empty. The letters are an illustration of the assertion. [Resume comparison](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L267-L315) · [Fork comparison](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L317-L345)
 
 ## Research question
 

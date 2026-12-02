@@ -9,7 +9,7 @@ How does a model’s proposed action become an observation the model can use? Th
 
 ## One turn contains two model requests
 
-A **thread** holds the conversation state. A **turn** processes a submission against that state and can make several model requests before it completes. App Server submits input through `start_or_steer_turn`. The integration test uses the same core method directly, and the regular task runs the turn through `run_turn`. [App Server submission](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/src/request_processors/turn_processor.rs#L722-L741) · [Regular task](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tasks/regular.rs#L137-L174)
+A **thread** holds the conversation state. A **turn** starts work against that state and can make several model requests before it completes. Additional [steering input](../steering-an-active-turn/) can join the same turn. App Server submits input through `start_or_steer_turn`. The integration test uses the same core method directly, and the regular task runs the turn through `run_turn`. [App Server submission](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server/src/request_processors/turn_processor.rs#L722-L741) · [Regular task](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tasks/regular.rs#L137-L174)
 
 The fixture scripts two responses from a mock model server. The first requests `exec_command` with `echo tool harness`. The second returns the assistant message “all done.” Codex executes the command between those responses. [Test setup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L64-L124)
 
@@ -40,7 +40,9 @@ The mock supplies both the tool choice and final wording. The test therefore iso
 
 ## Trace the identifiers
 
-Write down the function name and `call_id` from the mocked response. In the second request, find the result with that ID and read the asserted exit code and output. This checks three links in the trace: the requested tool, the match between call and result, and the command’s outcome. The [Research Lab](../../research/#practice-on-a-tool-result) lets you change the ID while keeping the output fixed. [Scripted call](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L95) · [Call ID lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L36-L47)
+In the downloadable example, look up `exec-command-tool-call` in two places. The provider event’s `item.arguments` names the command. In the next request, the `input` item with type `function_call_output` carries the exit status and output as text. A call ID can match even when execution fails. The checker therefore verifies both the ID and the reported outcome. [Provider event](/awesome-codex/labs/tool-call/01-provider-event.json) · [Next request](/awesome-codex/labs/tool-call/02-next-model-request.json)
+
+The [Research Lab](../../research/#practice-on-a-tool-result) lets you change the ID while keeping the output fixed. [Scripted call](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L95) · [Call ID lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L36-L47)
 
 ## Research question
 

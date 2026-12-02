@@ -9,7 +9,7 @@ Each chapter links a mechanism to an observable result. Use the checks here to v
 
 - [Answer a chapter checkpoint](../book/) to practice reading code and test assertions. A browser and the linked source are enough.
 - [Run the offline tool-result exercise](#practice-on-a-tool-result) to check a successful match and then change one field to make it fail. You need Python 3 and the three exercise files.
-- [Run a CLI probe against a scripted provider](#run-the-pinned-cli-against-a-scripted-provider) to inspect real tool-result or memory delivery. You need Python 3, the pinned native CLI, and local loopback networking.
+- [Run a CLI probe against a scripted provider](#run-the-pinned-cli-against-a-scripted-provider) to check successful output, a validation error, or seeded memory in a provider request. You need Python 3, the pinned native CLI, and local loopback networking.
 - [Run a pinned upstream fixture](../source-map/#run-the-upstream-fixtures) to check the harness against a scripted provider. You need the pinned Codex checkout, its Rust toolchain, and local loopback networking.
 
 ## Practice on a tool result
@@ -33,16 +33,17 @@ This check runs offline and isolates call-to-result matching. To verify the runt
 
 ## Run the pinned CLI against a scripted provider
 
-Download the native [Codex CLI 0.172.0 release](https://github.com/openai/codex/releases/tag/rust-v0.172.0) for your system. Save the [runner](/awesome-codex/labs/tool-call/run-with-codex.py) beside the [provider event](/awesome-codex/labs/tool-call/01-provider-event.json) and [checker](/awesome-codex/labs/tool-call/check.py). Run the two checks with Python 3 and pass the path to the extracted executable.
+Download the native [Codex CLI 0.172.0 release](https://github.com/openai/codex/releases/tag/rust-v0.172.0) for your system. Save the [runner](/awesome-codex/labs/tool-call/run-with-codex.py) beside the [provider event](/awesome-codex/labs/tool-call/01-provider-event.json) and [checker](/awesome-codex/labs/tool-call/check.py). Run the checks with Python 3 and pass the path to the extracted executable.
 
 ```sh
 python3 run-with-codex.py tool-call /path/to/codex
+python3 run-with-codex.py plan-error /path/to/codex
 python3 run-with-codex.py memory /path/to/codex
 ```
 
-The runner starts a temporary provider on loopback and gives Codex a fresh home and a read-only shell sandbox. The tool probe scripts a fixed `echo tool harness` and checks one completed CLI turn, two HTTP requests, and a matching result in the second request. The memory probe runs two fresh sessions with the same seeded summary and prompt. It changes only `memories.use_memories` and checks for the marker in the developer input. The scripted provider needs no account or credentials.
+The runner starts a temporary provider on loopback and gives Codex a fresh home and a read-only shell sandbox. The tool probe scripts a fixed `echo tool harness` and checks one completed CLI turn, two HTTP requests, and a matching result in the second request. The plan-error probe enables the checklist tool, supplies JSON missing its required `plan` field, and looks up the parse error by call ID in request two. The memory probe runs two fresh sessions with the same seeded summary and prompt. It changes only `memories.use_memories` and checks for the marker in the developer input. The scripted provider needs no account or credentials.
 
-Both probes passed with the native 0.172.0 release on arm64 macOS. The memory result was `marker present` with reads enabled and `marker absent` with reads disabled. The tool probe needs a host that allows Codex to start its read-only sandbox. In a nested runner that rejected the sandbox, Codex returned the sandbox error under the original call ID.
+All three probes passed with the native 0.172.0 release on arm64 macOS. The memory result was `marker present` with reads enabled and `marker absent` with reads disabled. The tool probe needs a host that allows Codex to start its read-only sandbox. In a nested runner that rejected the sandbox, Codex returned the sandbox error under the original call ID.
 
 ## Turn a chapter question into a pilot
 

@@ -59,8 +59,8 @@ The example returns a constant and performs no file or network operations. Use t
 From the scratch repository, create a temporary Codex home, then register the server using an absolute script path.
 
 ```sh
-score_rules_home="$(mktemp -d "${TMPDIR:-/tmp}/codex-mcp.XXXXXX")"
-CODEX_HOME="$score_rules_home" codex mcp add score_rules -- python3 "$PWD/score-rules.py"
+score_rules_home="$(mktemp -d "${TMPDIR:-/tmp}/codex-mcp.XXXXXX")" &&
+CODEX_HOME="$score_rules_home" codex mcp add score_rules -- python3 "$PWD/score-rules.py" &&
 CODEX_HOME="$score_rules_home" codex mcp list --json
 ```
 
@@ -72,7 +72,7 @@ To check that Codex can start the process and discover its tools, run the follow
 CODEX_HOME="$score_rules_home" codex app-server --listen stdio://
 ```
 
-Send each line in order, waiting for the reply to request 1 before sending the notification. Request 2 should list `score_rule` under the server’s `tools`.
+Send each line in order, waiting for the reply to request 1 before sending the notification. In the reply to request 2, find the `score_rules` entry in `result.data` and inspect its `tools.score_rule` definition. [Status result](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/app-server-protocol/src/protocol/v2/mcp.rs#L83-L116)
 
 ```json
 {"id":1,"method":"initialize","params":{"clientInfo":{"name":"handbook","version":"1.0.0"},"capabilities":{"experimentalApi":true}}}
@@ -81,7 +81,7 @@ Send each line in order, waiting for the reply to request 1 before sending the n
 {"id":3,"method":"thread/start","params":{"ephemeral":true}}
 ```
 
-Copy `result.thread.id` from the reply to request 3, substitute it for `THREAD_ID`, and send the call. Expect the first content item to contain `Valid scores are in [0, 1], inclusive.`
+Copy `result.thread.id` from the reply to request 3, substitute it for `THREAD_ID`, and send the call. Read `result.content[0].text` and check for `Valid scores are in [0, 1], inclusive.`
 
 ```json
 {"id":4,"method":"mcpServer/tool/call","params":{"threadId":"THREAD_ID","server":"score_rules","tool":"score_rule","arguments":{}}}

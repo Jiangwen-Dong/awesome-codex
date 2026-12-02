@@ -25,6 +25,10 @@ When eligible root sessions start, the runtime can run the memory write pipeline
 
 For the read path, the extension requires the memories feature and `memories.use_memories`. It reads the selected store’s `memory_summary.md`, trims and bounds the text, and renders developer instructions when there is content. The upstream v1 test seeds a temporary summary file and checks for a developer-policy fragment containing a known sentence. It tests the contribution step. Background generation and model recall are separate outcomes. [Read gate](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/extension.rs#L37-L53) · [Summary lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/prompts.rs#L31-L63) · [V1 fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/tests.rs#L174-L208)
 
+### Select the memory store
+
+A version-selection test starts with a summary only in the v1 store. Asking for v2 yields no instructions. After the test adds a v2 summary, the v2 instructions contain `new pipeline content` and exclude `legacy content`. A v1 read still returns the legacy marker. This checks which file supplies the rendered instructions. The CLI probe below follows the v1 marker one step further, into an actual provider request. [Version-specific directories](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/protocol/src/memory_version.rs#L15-L23) · [Store-selection fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/prompts_tests.rs#L37-L66)
+
 ## Choose the right check
 
 - To continue a specific saved conversation, use `codex resume` or App Server’s `thread/resume`. Inspect the reconstructed input when the exact context matters. [CLI resume](https://learn.chatgpt.com/docs/cli/reference#codex-resume) · [App Server threads](https://learn.chatgpt.com/docs/app-server#start-or-resume-a-thread)
