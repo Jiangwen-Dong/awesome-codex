@@ -11,7 +11,7 @@
 | Goal | Start with |
 |---|---|
 | Use Codex in a repository | [Getting Started](https://jiangwen-dong.github.io/awesome-codex/start/) for a CSV task, then [Project Instructions](https://jiangwen-dong.github.io/awesome-codex/guides/project-instructions/) and [Tools and Approvals](https://jiangwen-dong.github.io/awesome-codex/guides/tools-and-approvals/). |
-| Understand what happens inside a turn | [Architecture](https://jiangwen-dong.github.io/awesome-codex/architecture/) and the [Concepts Course](https://jiangwen-dong.github.io/awesome-codex/book/) for prompts, response streaming, tool outcomes, compaction, and delegation. |
+| Understand what happens inside a turn | [Architecture](https://jiangwen-dong.github.io/awesome-codex/architecture/) and the [Concepts Course](https://jiangwen-dong.github.io/awesome-codex/book/) for prompts, response streaming, tool outcomes, compaction, memory, and delegation. |
 | Verify a claim or test an idea | [Source Map](https://jiangwen-dong.github.io/awesome-codex/source-map/#run-the-upstream-fixtures) for exact test filters and [Research Lab](https://jiangwen-dong.github.io/awesome-codex/research/) for a controlled exercise and pilot checklist. |
 | Configure and extend the CLI | [Configuration and Skills](https://jiangwen-dong.github.io/awesome-codex/guides/configuration-and-skills/) and [MCP Integration](https://jiangwen-dong.github.io/awesome-codex/guides/mcp-integration/) for a repo skill and a local tool call. |
 

@@ -7,29 +7,26 @@ Each chapter links a mechanism to an observable result. Use the workflow here to
 
 ## Practice on a tool result
 
-The upstream tool fixture looks for a function result with the original call ID in the second model request. The miniature exercise below isolates that lookup. Its two inputs are hand-written examples. Keep the output text fixed and change only the ID. The first check should pass and the second should miss the expected result. [Upstream assertion](../book/one-turn-one-tool-call/#what-the-test-checks)
+In the upstream fixture, the model requests `exec_command`. Codex runs the command and sends the result to the model with the original `call_id`. This lab checks two reduced teaching examples based on that fixture. The request omits unrelated fields and uses an illustrative wall time. [Scripted call and assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L133)
+
+1. Save the [provider event](/awesome-codex/labs/tool-call/01-provider-event.json), [next model request](/awesome-codex/labs/tool-call/02-next-model-request.json), and [checker](/awesome-codex/labs/tool-call/check.py) in the same directory.
+2. With Python 3 installed, run this from that directory. The checker should print `PASS: exec-command-tool-call matched exit code 0 and output 'tool harness'` and exit with status `0`.
 
 ```sh
-python3 - <<'PY'
-expected_id = "exec-command-tool-call"
-baseline = {
-    "type": "function_call_output",
-    "call_id": expected_id,
-    "output": "tool harness",
-}
-changed = {**baseline, "call_id": "other-call"}
-
-for name, item in [("baseline", baseline), ("changed ID", changed)]:
-    matched = item["type"] == "function_call_output" and item["call_id"] == expected_id
-    print(f"{name}: {matched}")
-PY
+python3 check.py 01-provider-event.json 02-next-model-request.json
 ```
 
-Expected output is `baseline: True` followed by `changed ID: False`. The exercise checks the lookup rule on two examples. The integration fixture adds actual command execution and a captured request. A model-behavior study would also need a real or controlled model decision to evaluate.
+3. Copy the next request to `wrong-call.json`. In that copy, change only the `call_id` of the `function_call_output` item to `other-call`. The checker should print that it found zero matching results and exit with a nonzero status.
+
+```sh
+python3 check.py 01-provider-event.json wrong-call.json
+```
+
+This check runs offline and isolates call-to-result matching. To verify the runtime itself, use the [upstream fixture command and pass criteria](../source-map/#run-the-upstream-fixtures). That test executes the command through Codex and captures the actual second provider request.
 
 ## Turn a chapter question into a pilot
 
-1. **State the claim.** Name the observed behavior and its boundary. For example, “the parent’s next provider request includes the child’s completion notification.”
+1. **State the claim.** Name the observed behavior and its boundary. For example, “at least one provider request in the parent’s follow-up turn includes the child’s completion notification.”
 2. **Name the evidence.** Record the CLI version, commit, fixture or command, inputs, and observed result. For source inspection, cite the assertion and state what it measures. For an executed check, record its environment and any skipped cases.
 3. **Change one variable.** Keep the baseline, task, and metric fixed. Define what result would count against your hypothesis before collecting runs.
 4. **Record the result and its scope.** Log failures and ambiguous cases as well as successes. Use the result to decide whether to revise the hypothesis or expand the evaluation.

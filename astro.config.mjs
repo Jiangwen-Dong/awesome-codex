@@ -51,6 +51,7 @@ export default defineConfig({
               label: 'State and delegation',
               items: [
                 { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
+                { label: 'Session History and Memory', slug: 'book/session-history-and-memory' },
                 { label: 'Subagent Handoffs', slug: 'book/subagent-handoffs' },
               ],
             },

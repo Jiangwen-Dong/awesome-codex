@@ -219,6 +219,16 @@ main h1 {
   box-shadow: none;
 }
 
+[data-has-hero] .sl-link-card .title {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+[data-has-hero] .sl-link-card a:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 4px;
+}
+
 [data-has-hero] .sl-link-card .icon {
   display: none;
 }

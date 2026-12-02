@@ -1,0 +1,22 @@
+{
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {"type": "input_text", "text": "please run the shell command"}
+      ]
+    },
+    {
+      "type": "function_call",
+      "call_id": "exec-command-tool-call",
+      "name": "exec_command",
+      "arguments": "{\"cmd\":\"echo tool harness\",\"login\":false}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "exec-command-tool-call",
+      "output": "Wall time: 0.01 seconds\nProcess exited with code 0\nOutput:\ntool harness\n"
+    }
+  ]
+}

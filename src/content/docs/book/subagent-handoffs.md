@@ -1,6 +1,7 @@
 ---
 title: Subagent Handoffs
 description: Follow a delegated task from a parent thread to a child and back into the parent's next model request.
+next: false
 ---
 
 In [One Turn, One Tool Call](../one-turn-one-tool-call/), a shell command returns its output under the original tool call ID. A subagent has a separate thread that can finish after the parent's turn. This chapter follows how a child result reaches a later parent request.
@@ -33,7 +34,7 @@ The test checks that at least one captured provider request for the second turn 
 |---|---|
 | Spawn response with a child ID | The child was started and has a reference. [Spawn response](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs#L208-L220) |
 | Completion notification in the rollout | The result reached the parent’s persisted conversation in this fixture. [Rollout check](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L545-L569) |
-| Content kind in the parent’s follow-up request | The next model call received the notification. [Request check](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L998-L1005) |
+| Content kind in a provider request during the parent’s follow-up turn | At least one model request in that turn carried the notification. [Request check](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L998-L1005) |
 
 Label these observations separately when diagnosing a handoff. A successful spawn response alone leaves the child’s result and its delivery unresolved.
 
@@ -48,4 +49,4 @@ Label these observations separately when diagnosing a handoff. A successful spaw
 
 **Answers.** The spawn response gives the parent a child thread ID and possibly a nickname. Polling the rollout establishes that the notification has arrived before the follow-up tests whether the next request includes it.
 
-Continue to the [Research Lab](../../research/) to design a handoff experiment, or use the [Source Map](../../source-map/) to locate the implementation.
+Return to the [course overview](../) or design a handoff experiment in the [Research Lab](../../research/).

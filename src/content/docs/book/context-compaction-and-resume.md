@@ -51,4 +51,4 @@ The later requests have distinct purposes. The resumed request carries state fro
 
 **Answers.** The request reveals what the next model call actually received after reconstruction. A fixed summary can survive reconstruction exactly while omitting task-critical information from the original history.
 
-Continue with [Subagent Handoffs](../subagent-handoffs/) to see how a separate thread contributes to the parent’s next model request.
+Continue with [Session History and Memory](../session-history-and-memory/) to distinguish saved thread history from cross-session reuse.

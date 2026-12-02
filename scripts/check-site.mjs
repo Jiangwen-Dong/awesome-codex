@@ -17,6 +17,7 @@ const expectedPages = new Map([
   ['book/model-requests-and-streaming/', 'Model Requests and Streaming'],
   ['book/tool-failures-and-continuation/', 'Tool Failures and Continuation'],
   ['book/context-compaction-and-resume/', 'Context Compaction and Resume'],
+  ['book/session-history-and-memory/', 'Session History and Memory'],
   ['book/subagent-handoffs/', 'Subagent Handoffs'],
   ['research/', 'Research Lab'],
   ['source-map/', 'Source Map'],
@@ -68,6 +69,16 @@ for (const route of ['book/', 'start/first-session/', 'research/']) {
   assert.ok(homepage.includes('href="/awesome-codex/' + route + '"') || homepage.includes('href="./' + route + '"'),
     'Missing homepage entry point for ' + route);
 }
+
+const course = documents.get('book/index.html');
+const finalChapter = documents.get('book/subagent-handoffs/index.html');
+assert.ok(!/<a\b[^>]*\brel="prev"/.test(course), 'Course overview should start the course');
+assert.ok(!/<a\b[^>]*\brel="next"/.test(finalChapter), 'Final chapter should end the course');
+
+const notFound = readFileSync('dist/404.html', 'utf8');
+assert.ok(notFound.includes('Page not found'), 'Missing custom 404');
+assert.ok(notFound.includes('href="/awesome-codex/book/"'), 'Missing 404 recovery link');
+assert.ok(!/<figure\b[^>]*\bturn-trace\b/.test(notFound), 'Unexpected homepage trace on the 404 page');
 
 const toolChapter = documents.get('book/one-turn-one-tool-call/index.html');
 assert.ok(toolChapter.includes('3d86e43b075adeba2193ec5c22ac92f55afd82e6'), 'Missing pinned source revision');

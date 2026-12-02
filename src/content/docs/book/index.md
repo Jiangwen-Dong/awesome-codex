@@ -1,6 +1,7 @@
 ---
 title: Concepts Course
 description: An ordered source walkthrough of the Codex harness with a path through each agent module.
+prev: false
 ---
 
 Start with [Architecture](../architecture/) for the main components and the places where you can observe them. Follow the sequence below with [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs) open beside the handbook.
@@ -15,7 +16,8 @@ Start with [Architecture](../architecture/) for the main components and the plac
 ## State and delegation
 
 5. [Context Compaction and Resume](./context-compaction-and-resume/) follows a compacted checkpoint through reopening and compares what the model sees.
-6. [Subagent Handoffs](./subagent-handoffs/) follows delegated work into a child thread and its result back into the parent’s next model request.
+6. [Session History and Memory](./session-history-and-memory/) distinguishes live context, saved rollouts, and local memories.
+7. [Subagent Handoffs](./subagent-handoffs/) follows delegated work into a child thread and its result back into the parent’s next model request.
 
 ## Read and verify a chapter
 

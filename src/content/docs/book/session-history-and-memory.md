@@ -1,0 +1,36 @@
+---
+title: Session History and Memory
+description: Trace current context, saved thread history, and local memory across Codex turns and sessions.
+---
+
+A fact can reach Codex because it was in an active conversation, because a saved thread was reopened, or because an enabled local memory contributed a summary. These paths have different inputs and different evidence. This chapter follows the public [Codex CLI 0.172.0 source tree](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs).
+
+## Three places to look
+
+| State | Storage and lifetime | How to observe it |
+|---|---|---|
+| Active context | The runtime prepares a model request from a thread history snapshot. Normalization depends on the model’s supported input modalities. Compaction can replace the active history. | Inspect the provider request’s ordered `input`. [Request preparation](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L2066-L2091) · [Context normalization](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/context_manager/history.rs#L762-L793) |
+| Saved thread history | A persistent thread records rollout items that can be replayed after the session closes. Replay can use a compaction checkpoint and then apply later records. | Reopen that thread and inspect the next request. [Resume branch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/mod.rs#L1817-L1831) · [Checkpoint selection](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L62-L92) |
+| Local memory | An optional background pipeline derives reusable artifacts from eligible prior chats. The selected memory version determines the store under `CODEX_HOME`. | In a later thread, look for a developer fragment derived from the selected store’s `memory_summary.md`. [Store paths](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/protocol/src/memory_version.rs#L15-L23) · [Memory contribution](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/extension.rs#L56-L103) |
+
+## Follow one saved thread
+
+1. **Resume the thread.** The resumed-history branch takes the saved rollout items and calls the reconstruction path. Reconstruction restores conversation history and related state such as previous turn settings and the context window. [Resume branch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/mod.rs#L1817-L1831) · [Reconstruction fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/mod.rs#L1987-L2013)
+2. **Start the next turn.** The runtime clones current history and normalizes the copy for the model. An unavailable attachment can become a text placeholder. Compare the outgoing request to see which information made it through. [Snapshot](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/turn.rs#L657-L673) · [Prompt normalization](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/context_manager/history.rs#L762-L793)
+3. **Check the boundary.** The upstream compaction/reopen fixture compares the normalized prefix in a post-compaction request with that in the first request after resuming. The [previous chapter](../context-compaction-and-resume/) explains its exact comparison. [Prefix assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L231-L256)
+
+## Follow one local memory summary
+
+When eligible root sessions start, the runtime can run the memory write pipeline in the background. It extracts per-thread summaries from selected rollouts, then consolidates the outputs. Startup and selection depend on factors such as feature configuration, storage availability, and rollout age and idle time. A completed chat alone does not demonstrate that a memory artifact was produced. [Startup conditions and phase order](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/memories/write/src/start.rs#L20-L99) · [Rollout selection](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/memories/write/src/phase1.rs#L118-L145) · [Consolidation design](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/memories/README.md#L79-L107)
+
+For the read path, the extension requires the memories feature and `memories.use_memories`. It reads the selected store’s `memory_summary.md`, trims and bounds the text, and renders developer instructions when there is content. The upstream v1 test seeds a temporary summary file and checks for a developer-policy fragment containing a known sentence. It tests the contribution step. Background generation and model recall are separate outcomes. [Read gate](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/extension.rs#L37-L53) · [Summary lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/prompts.rs#L31-L63) · [V1 fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/ext/memories/src/tests.rs#L174-L208)
+
+## Choose the right check
+
+- To continue a specific saved conversation, use `codex resume` or App Server’s `thread/resume`. Inspect the reconstructed input when the exact context matters. [CLI resume](https://learn.chatgpt.com/docs/cli/reference#codex-resume) · [App Server threads](https://learn.chatgpt.com/docs/app-server#start-or-resume-a-thread)
+- To study reuse across fresh conversations, hold the new prompt fixed and compare memory use enabled and disabled against the same seeded summary. Check for the summary in request input before scoring whether the model used it. [Local memory controls](https://learn.chatgpt.com/docs/customization/memories#control-local-memories-per-chat)
+- For a project rule that should apply across work, keep it in versioned project instructions. [Project Instructions](../../guides/project-instructions/)
+
+**Evidence.** I inspected the implementation and fixture assertions at the pinned 0.172.0 revision. A separate CLI 0.173.0 probe used a temporary Codex home, a seeded v1 summary, and a loopback mock provider. The marker appeared in a developer message when `memories.use_memories` was true and was absent when it was false. The probe measures what the provider receives. Replace the mock answer with a controlled model outcome when studying recall.
+
+Continue with [Subagent Handoffs](../subagent-handoffs/) to see how a different thread can contribute a result during the parent’s follow-up turn.

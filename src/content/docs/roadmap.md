@@ -19,9 +19,8 @@ The handbook’s emphasis is traceability. Follow a running example, locate a ve
 
 | Order | Page | Evidence to collect |
 |---|---|---|
-| 1 | **Session history and longer-term memory** | Follow one stored record back into model input. Document its storage, retrieval, and lifetime for each path covered. |
-| 2 | **Subagent messaging and coordination** | Trace a v2 handoff and compare its message routing and scheduling with the existing v1 completion fixture. |
-| 3 | **Hooks and workflow control** | Follow one documented lifecycle hook from invocation to observable effect under the pinned runtime. Pair it with a small reproducible guide. |
+| 1 | **Subagent messaging and coordination** | Trace a v2 handoff and compare its message routing and scheduling with the existing v1 completion fixture. |
+| 2 | **Hooks and workflow control** | Follow one documented lifecycle hook from invocation to observable effect under the pinned runtime. Pair it with a small reproducible guide. |
 
 ## Prepare each page
 
