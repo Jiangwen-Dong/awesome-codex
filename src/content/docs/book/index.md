@@ -21,15 +21,19 @@ Start with [Architecture](../architecture/) for the main components and the plac
 
    [Identify a rejected call and a successful checklist update](./tool-failures-and-continuation/#check-your-understanding).
 
+5. [Steering an Active Turn](./steering-an-active-turn/)
+
+   [Match accepted steering input to the active turn](./steering-an-active-turn/#check-your-understanding).
+
 ## State and delegation
 
-5. [Context Compaction and Resume](./context-compaction-and-resume/)
+6. [Context Compaction and Resume](./context-compaction-and-resume/)
 
    [Explain what a matching input prefix after resume establishes](./context-compaction-and-resume/#check-your-understanding).
-6. [Session History and Memory](./session-history-and-memory/)
+7. [Session History and Memory](./session-history-and-memory/)
 
    [Choose evidence for a resumed session or a fresh session](./session-history-and-memory/#choose-the-right-check).
-7. [Subagent Handoffs](./subagent-handoffs/)
+8. [Subagent Handoffs](./subagent-handoffs/)
 
    [Identify who receives the activity event and who receives the result](./subagent-handoffs/#check-your-understanding).
 

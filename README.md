@@ -23,6 +23,8 @@ Each [course checkpoint](https://jiangwen-dong.github.io/awesome-codex/book/) li
 
 The [roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/#next-pages) covers the next chapter, the next lab, and how the evidence will be checked when the source version changes. The [resource index](https://jiangwen-dong.github.io/awesome-codex/resources/) links official references and research papers by use case.
 
+The [evidence review](https://jiangwen-dong.github.io/awesome-codex/source-map/#what-the-evidence-leaves-open) records where the current assertions are narrow. The [pinned CLI probes](https://jiangwen-dong.github.io/awesome-codex/research/#run-the-pinned-cli-against-a-scripted-provider) let you reproduce the tool-result and seeded-memory observations locally.
+
 ## Build locally
 
 Use Node.js 24 and npm. Append `/awesome-codex/` to the local URL printed by Astro.

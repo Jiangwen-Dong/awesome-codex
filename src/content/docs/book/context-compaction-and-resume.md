@@ -15,7 +15,7 @@ The first three chapters follow the inputs and outputs within a turn. This chapt
 | **Rollout** | The persisted stream of thread records. The resume path reads these records to reconstruct the thread’s model-visible history. [Reconstruction entry](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/session/rollout_reconstruction.rs#L191-L225) |
 | **Compaction checkpoint** | A rollout record that can contain the replacement history, its context-window number, and resume metadata. [CompactedItem](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/history/src/lib.rs#L549-L568) |
 
-The useful distinction is between **producing the replacement history** and **reconstructing it later**. The test examines the second boundary by comparing the request input on both sides of a resume.
+The useful distinction is between **producing the replacement history** and **reconstructing it later**. The main fixture compares request inputs across a legacy resume. A [separate paginated fixture](#check-the-storage-boundary) examines what the thread store loads.
 
 ## Follow the implementation
 
@@ -35,6 +35,12 @@ After fork       [same input prefix, branch-specific later items, AFTER_FORK]
 ```
 
 This is a schematic of the input comparison. The test removes empty user messages and the compaction prompt before comparison, aligns the fork’s thread-scoped first item ID, and checks that the normalized post-compaction input is a prefix of both later requests. It separately checks the observed user-message order and the last message on each path. This is evidence about history reconstruction for the scripted fixture. Summary fidelity remains a separate evaluation question. [Normalization](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L166-L191) · [Prefix assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L235-L265) · [Message assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L267-L328)
+
+## Check the storage boundary
+
+The resume-and-fork fixture opens history from a legacy rollout path. Its prefix assertion measures reconstructed input. The same prefix could come from reading the full rollout or a shorter suffix. [Legacy resume helper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact_resume_fork.rs#L672-L689) · [Legacy history loader](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/thread_manager.rs#L1889-L1905)
+
+The separate `paginated_compaction_cold_resume_from_bounded_suffix` fixture checks the loaded context directly. It expects session metadata followed by a compaction checkpoint with resume metadata, then checks that the first request after cold resume shares the replacement-history prefix of the pre-shutdown request. These two assertions cover the shape of the loaded context and the model input it produces. They leave bytes read, loading latency, and summary fidelity open. [Loaded context assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact.rs#L5432-L5453) · [Provider request comparison](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/compact.rs#L5500-L5512)
 
 ## Decide what to compare
 

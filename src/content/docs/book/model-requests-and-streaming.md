@@ -26,6 +26,8 @@ A client can display text before Codex has a completed assistant message to reco
 
 The mock provider starts message `msg-1`, streams the text `streamed response`, completes that message with its full text, and then completes the response. The test waits for a started item, a text delta, and a completed item. It checks the delta’s exact text and thread, turn, and item IDs. It also checks that the completed item has the same ID as the started item. These assertions establish identity across the core event sequence. Inspect the recording code separately for the history claim. [Fixture input](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/items.rs#L399-L425) · [Fixture assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/items.rs#L427-L458)
 
+The successful SSE fixture measures item identity. A separate fallback fixture counts four WebSocket upgrade attempts and two HTTP Responses requests across two turns under its scripted retry settings. Use that fixture to see how transport attempts affect request counts. [Fallback fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/websocket_fallback.rs#L254-L298)
+
 ## Research question
 
 How does an event consumer behave when a stream breaks between the last text delta and item completion? Replay the same text twice, once with the terminal item and once with a controlled interruption. Compare time to first visible text and whether the consumer commits a final message. Keep the final text and event timestamps before the interruption fixed.

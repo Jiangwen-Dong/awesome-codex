@@ -44,4 +44,4 @@ Do field-specific validation errors help a model recover within one attempt? Scr
 
 **Answers.** `PlanUpdate` indicates an accepted checklist update. The `function_call_output` ties the error to the call through `call_id`.
 
-Continue with [Context Compaction and Resume](../context-compaction-and-resume/) to see how later turns recover history across a restart.
+Continue with [Steering an Active Turn](../steering-an-active-turn/) to see how a client adds user input during an active turn.

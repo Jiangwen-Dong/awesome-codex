@@ -5,7 +5,7 @@ description: Trace one Codex tool call from the mock model's request to the resu
 
 How does a model’s proposed action become an observation the model can use? This chapter follows one integration test in the public Rust source for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). Read the [architecture overview](../../architecture/) for the surrounding components.
 
-**Evidence.** Source and upstream test inspected. The test fixture supplies scripted model responses.
+**Evidence.** Source and upstream test inspected. A separate 0.172.0 CLI probe ran the same teaching command against a local scripted provider and checked result delivery in the second request. [Run the CLI probe](../../research/#run-the-pinned-cli-against-a-scripted-provider)
 
 ## One turn contains two model requests
 

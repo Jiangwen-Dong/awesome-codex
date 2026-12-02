@@ -16,6 +16,7 @@ const expectedPages = new Map([
   ['book/prompt-construction-and-tool-declarations/', 'Prompt Construction and Tool Declarations'],
   ['book/model-requests-and-streaming/', 'Model Requests and Streaming'],
   ['book/tool-failures-and-continuation/', 'Tool Failures and Continuation'],
+  ['book/steering-an-active-turn/', 'Steering an Active Turn'],
   ['book/context-compaction-and-resume/', 'Context Compaction and Resume'],
   ['book/session-history-and-memory/', 'Session History and Memory'],
   ['book/subagent-handoffs/', 'Subagent Handoffs'],

@@ -45,6 +45,7 @@ export default defineConfig({
                 { label: 'Prompt Construction', slug: 'book/prompt-construction-and-tool-declarations' },
                 { label: 'Model Requests and Streaming', slug: 'book/model-requests-and-streaming' },
                 { label: 'Tool Failures and Continuation', slug: 'book/tool-failures-and-continuation' },
+                { label: 'Steering an Active Turn', slug: 'book/steering-an-active-turn' },
               ],
             },
             {

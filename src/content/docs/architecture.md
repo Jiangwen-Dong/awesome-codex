@@ -42,6 +42,7 @@ History + instructions + tool schemas
 | Which context and tools reached the model | The provider request’s ordered `input` and, where present, its `tools` field. [Prompt Construction](../book/prompt-construction-and-tool-declarations/) |
 | Whether the client displayed or finished an item | The emitted item lifecycle and delta events. [Model Requests and Streaming](../book/model-requests-and-streaming/) |
 | What command result the model could use | The tool-result item in the next provider request. Compare its `call_id` with the original call. [Tool-call assertion](../book/one-turn-one-tool-call/#what-the-test-checks) |
+| Whether an active turn received a new user message | Match the steering reply’s turn ID, the notification’s client message ID, and the user item in a later provider request. [Steering an Active Turn](../book/steering-an-active-turn/) |
 | Which context survived reopening the thread | Reconstructed model-visible input in the first request after resume. [Compaction and Resume](../book/context-compaction-and-resume/#what-the-fixture-checks) |
 
 For the CSV exercise, the displayed score report is one observation point. The command exit status and the provider’s copy of its output are separate evidence. Start with the point that can answer your question.
