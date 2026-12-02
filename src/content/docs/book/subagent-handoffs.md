@@ -1,12 +1,12 @@
 ---
 title: Subagent Handoffs
-description: Follow a delegated task from a parent thread to a child and back into the parent's next model request.
+description: Trace v1 parent–child handoffs and see how v2 routes completion activity and worker results across threads.
 next: false
 ---
 
 In [One Turn, One Tool Call](../one-turn-one-tool-call/), a shell command returns its output under the original tool call ID. A subagent has a separate thread that can finish after the parent's turn. This chapter follows how a child result reaches a later parent request.
 
-**Source snapshot.** [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The evidence comes from inspecting the implementation and a scripted integration fixture for the `multi_agent_v1` tool namespace. The release also has a separate v2 path. [Tool namespaces and fixture inputs](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L107-L118)
+**Source snapshot.** [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The first trace inspects a scripted integration fixture for the `multi_agent_v1` tool namespace. The [v2 trace](#route-a-v2-peer-follow-up) uses a separate fixture at the same revision. [Tool namespaces and fixture inputs](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L107-L118)
 
 ## Follow the handoff
 
@@ -38,6 +38,18 @@ The test checks that at least one captured provider request for the second turn 
 
 Label these observations separately when diagnosing a handoff. A successful spawn response alone leaves the child’s result and its delivery unresolved.
 
+## Route a v2 peer follow-up
+
+The v2 fixture creates two children of the root thread, `/root/requester` and `/root/worker`. The requester calls `collaboration.followup_task` on the worker. Both `followup_task` and `send_message` use the same dispatch path. The former selects `TriggerTurn` and supplies the caller’s turn ID as `parent_turn_id`. The latter selects `QueueOnly`. [Shared dispatch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents_v2/message_tool.rs#L57-L82) · [Delivery modes](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agent/control/delivery.rs#L12-L42) · [Scripted follow-up](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3094-L3132)
+
+| Where to look | What the fixture establishes |
+|---|---|
+| Worker’s provider request | The scripted provider matches a request containing the follow-up text and an `agent_message` input. The test identifies the request by the worker thread ID and extracts the worker turn ID. [Request match](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3118-L3132) · [Turn ID](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3183-L3204) |
+| Requester’s completion event | The harness emits a completed activity item to the initiating sibling. The test checks that the event identifies the requester’s thread and original turn, with an activity ID derived from the worker’s follow-up turn. [Event routing](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agent/control/completion.rs#L51-L85) · [Event assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3251-L3288) |
+| Root’s later provider request | The result text is sent to the worker’s parent. After the root receives a new user prompt, the test checks a later request for an `agent_message` from `/root/worker` to `/root` containing `peer follow-up finished`. The fixture allows the first request in that turn to go out before queued mail is read. [Result routing](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agent/control/completion.rs#L93-L126) · [Request assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3290-L3334) |
+
+This walkthrough follows the fixture’s `live` case. The test enables v2 explicitly and uses scripted model responses. The [fixture index](../../source-map/#run-the-upstream-fixtures) gives the command filter. [Fixture setup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L2978-L3008)
+
 ## Research question
 
 **Does a structured handoff improve the parent's use of delegated evidence?** Give a child a versioned dataset to inspect. Supply the same finding to the parent as prose or as fields for dataset version, result, and evidence location. Keep the model and task fixed, then check whether the parent's conclusion uses the correct version and cites the supporting evidence.
@@ -45,8 +57,9 @@ Label these observations separately when diagnosing a handoff. A successful spaw
 ## Check your understanding
 
 1. What is available as soon as the spawn call returns?
-2. Why does the fixture poll the rollout before it sends the second user message?
+2. Why does the v1 fixture poll the rollout before it sends the second user message?
+3. In the v2 peer follow-up, which thread receives the completion event, and which thread later sees the result in a model request?
 
-**Answers.** The spawn response gives the parent a child thread ID and possibly a nickname. Polling the rollout establishes that the notification has arrived before the follow-up tests whether the next request includes it.
+**Answers.** The spawn response gives the parent a child thread ID and possibly a nickname. Polling the rollout establishes that the notification has arrived before the follow-up tests whether the next request includes it. The v2 completion event belongs to the requesting sibling’s initiating turn. The worker’s result appears in a later request from its parent, the root thread.
 
 Return to the [course overview](../) or design a handoff experiment in the [Research Lab](../../research/).

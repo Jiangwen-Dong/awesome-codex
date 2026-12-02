@@ -8,17 +8,31 @@ Start with [Architecture](../architecture/) for the main components and the plac
 
 ## Inside a turn
 
-1. [One Turn, One Tool Call](./one-turn-one-tool-call/) follows a proposed command to execution and the next model request.
-2. [Prompt Construction and Tool Declarations](./prompt-construction-and-tool-declarations/) shows where instructions and tool schemas enter the request and how they change.
-3. [Model Requests and Streaming](./model-requests-and-streaming/) follows a provider event from partial text to the completion of a conversation item.
-4. [Tool Failures and Continuation](./tool-failures-and-continuation/) follows a validation error back to the model within the same turn.
+1. [One Turn, One Tool Call](./one-turn-one-tool-call/)
+
+   [Match a command result to its call ID](./one-turn-one-tool-call/#check-your-understanding).
+2. [Prompt Construction and Tool Declarations](./prompt-construction-and-tool-declarations/)
+
+   [Find a hosted tool declaration and compare request inputs](./prompt-construction-and-tool-declarations/#check-your-understanding).
+3. [Model Requests and Streaming](./model-requests-and-streaming/)
+
+   [Match streamed text to the completed item](./model-requests-and-streaming/#check-your-understanding).
+4. [Tool Failures and Continuation](./tool-failures-and-continuation/)
+
+   [Identify a rejected call and a successful checklist update](./tool-failures-and-continuation/#check-your-understanding).
 
 ## State and delegation
 
-5. [Context Compaction and Resume](./context-compaction-and-resume/) follows a compacted checkpoint through reopening and compares what the model sees.
-6. [Session History and Memory](./session-history-and-memory/) distinguishes live context, saved rollouts, and local memories.
-7. [Subagent Handoffs](./subagent-handoffs/) follows delegated work into a child thread and its result back into the parent’s next model request.
+5. [Context Compaction and Resume](./context-compaction-and-resume/)
+
+   [Explain what a matching input prefix after resume establishes](./context-compaction-and-resume/#check-your-understanding).
+6. [Session History and Memory](./session-history-and-memory/)
+
+   [Choose evidence for a resumed session or a fresh session](./session-history-and-memory/#choose-the-right-check).
+7. [Subagent Handoffs](./subagent-handoffs/)
+
+   [Identify who receives the activity event and who receives the result](./subagent-handoffs/#check-your-understanding).
 
 ## Read and verify a chapter
 
-Read the worked trace first. Open its source links in order and identify the request, state change, or emitted event at each step. Then locate the assertion and answer the chapter’s check for understanding. The [fixture index](../source-map/#run-the-upstream-fixtures) gives the filters for running the tests. The [Research Lab](../research/) helps you turn an open question into a small experiment.
+Read the worked trace first. Open its source links in order and identify the request, state change, or emitted event at each step. Then locate the assertion and answer the chapter’s check for understanding. Use the [Research Lab](../research/#choose-a-check) to pick an offline exercise, run an upstream fixture, or turn an open question into a small experiment.

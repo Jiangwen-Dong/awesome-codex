@@ -13,6 +13,7 @@ This handbook follows the public CLI harness from a user request to a model call
 |---|---|---|
 | Run the CLI on a small task | [Your First Session](./first-session/) | [Project Instructions](../guides/project-instructions/), then [Configuration and Skills](../guides/configuration-and-skills/) |
 | Understand the implementation | [Architecture](../architecture/) | [The Concepts Course](../book/) |
+| Check a claim or plan an experiment | [Research Lab](../research/#choose-a-check) | [Source Map](../source-map/#run-the-upstream-fixtures) |
 | Find a file, fixture, or paper | [Source Map](../source-map/) | [Resources](../resources/) |
 
 ## Use the same exercise throughout

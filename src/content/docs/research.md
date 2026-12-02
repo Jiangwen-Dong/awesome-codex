@@ -3,7 +3,13 @@ title: Research Lab
 description: Turn a Codex implementation claim into a checkable trace and a controlled research pilot.
 ---
 
-Each chapter links a mechanism to an observable result. Use the workflow here to verify a claim, spot what its evidence leaves unresolved, and choose one variable to test. Start with the [fixture index](../source-map/#run-the-upstream-fixtures) or pick a question from the [Concepts Course](../book/).
+Each chapter links a mechanism to an observable result. Use the checks here to verify a claim, identify what remains open, and choose one variable to test.
+
+## Choose a check
+
+- [Answer a chapter checkpoint](../book/) to practice reading code and test assertions. A browser and the linked source are enough.
+- [Run the offline tool-result exercise](#practice-on-a-tool-result) to check a successful match and then change one field to make it fail. You need Python 3 and the three exercise files.
+- [Run a pinned upstream fixture](../source-map/#run-the-upstream-fixtures) to check the harness against a scripted provider. You need the pinned Codex checkout, its Rust toolchain, and local loopback networking.
 
 ## Practice on a tool result
 

@@ -40,6 +40,7 @@ A reproduction passes when Cargo selects the intended test, the harness reports 
 | [Tool Failures and Continuation](../book/tool-failures-and-continuation/) | `update_plan_tool_rejects_malformed_payload` | The parse error in request two and no checklist update event. |
 | [Context Compaction and Resume](../book/context-compaction-and-resume/) | `compact_resume_and_fork_preserve_model_history_view` | The normalized input prefix after reopening and forking. |
 | [Subagent Handoffs](../book/subagent-handoffs/) | `subagent_notification_is_included_without_wait` | The notification marker in the parent rollout and its content kind in at least one request during the parent’s follow-up turn. |
+| [V2 Peer Follow-up](../book/subagent-handoffs/#route-a-v2-peer-follow-up) | `multi_agent_v2_peer_followup_completion_notifies_initiating_turn` | In the `live` case, the worker’s request, the initiating sibling’s completion event, and the result in a later root request. This filter also selects the `reloaded_sleep` case. |
 
 The course’s verification status is **source inspected** for these Rust fixtures. The **CLI checks executed** in the user guides cover [project config and skill discovery](../guides/configuration-and-skills/#package-the-score-report-as-a-skill) and [MCP registration, discovery, and a direct call](../guides/mcp-integration/#register-and-discover-the-tool).
 

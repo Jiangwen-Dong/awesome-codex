@@ -19,7 +19,9 @@
 
 The source course follows [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). Start with [One Turn, One Tool Call](https://jiangwen-dong.github.io/awesome-codex/book/one-turn-one-tool-call/#what-the-test-checks). Its mock provider checks that a shell result reaches the next request under the original `call_id`. Chapters state whether their evidence comes from source inspection, an executed CLI probe, or a teaching exercise.
 
-The [roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/#what-we-learned-from-deepseek-harness) explains the design choices informed by the DeepSeek Harness docs. The [resource index](https://jiangwen-dong.github.io/awesome-codex/resources/) links official references and research papers by use case.
+Each [course checkpoint](https://jiangwen-dong.github.io/awesome-codex/book/) links to a question you can answer from the evidence. The delegation chapter shows why the requesting sibling sees a completion event while a later model request from the root carries the worker’s result. [V2 peer follow-up](https://jiangwen-dong.github.io/awesome-codex/book/subagent-handoffs/#route-a-v2-peer-follow-up)
+
+The [roadmap](https://jiangwen-dong.github.io/awesome-codex/roadmap/#next-pages) covers the next chapter, the next lab, and how the evidence will be checked when the source version changes. The [resource index](https://jiangwen-dong.github.io/awesome-codex/resources/) links official references and research papers by use case.
 
 ## Build locally
 
