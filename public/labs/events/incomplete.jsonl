@@ -1,0 +1,3 @@
+{"type":"thread.started","thread_id":"example"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"i3","type":"agent_message","text":"scores.csv — invalid: r2. Valid mean: 0.60."}}

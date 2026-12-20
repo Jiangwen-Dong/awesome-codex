@@ -1,0 +1,6 @@
+{
+  "file": "scores-v2.csv",
+  "invalid_ids": ["r3"],
+  "valid_count": 2,
+  "mean": "0.60"
+}

@@ -6,7 +6,7 @@ next: false
 
 In [One Turn, One Tool Call](../one-turn-one-tool-call/), a shell command returns its output under the original tool call ID. A subagent has a separate thread that can finish after the parent's turn. This chapter follows how a child result reaches a later parent request.
 
-**Source snapshot.** [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The first trace inspects a scripted integration fixture for the `multi_agent_v1` tool namespace. The [v2 trace](#route-a-v2-peer-follow-up) uses a separate fixture at the same revision. [Tool namespaces and fixture inputs](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L107-L118)
+**Evidence.** Both traces come from reading scripted integration tests in [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The first uses the `multi_agent_v1` tool namespace. The [v2 trace](#route-a-v2-peer-follow-up) examines a task sent between siblings. [Tool namespaces and fixture inputs](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L107-L118)
 
 ## Follow the handoff
 
@@ -54,6 +54,35 @@ This walkthrough follows the fixture’s `live` case. The test enables v2 explic
 
 The two v2 tools treat `/root` differently. In the `send_message` handler test, the captured communication names the child as author and the root as recipient, with `trigger_turn` set to false. In the `followup_task` test, the same target produces an error and the root receives neither communication nor an interrupt. These assertions check which operations the handler submits. To check when the root sees queued content, inspect its later provider request in the peer fixture above. [Queued message](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents_tests.rs#L1362-L1387) · [Rejected follow-up](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/handlers/multi_agents_tests.rs#L1436-L1468)
 
+## Reconstruct the route
+
+Use three separate rows in your notes. The path below is a simplified view of the v2 peer fixture. The second and third rows describe different observations of completion.
+
+<ol class="exchange not-content" aria-label="Route of the v2 peer follow-up">
+  <li><span>Requester → Worker</span><div><strong>Task</strong>The sibling asks the worker to do follow-up work. The worker has its own turn ID.</div></li>
+  <li><span>Core → Requester</span><div><strong>Activity</strong>A completion event belongs to the requester’s original turn. Its activity ID refers to the worker’s turn.</div></li>
+  <li><span>Worker → Root</span><div><strong>Result</strong>A later provider request from the root includes the worker’s message and its text.</div></li>
+</ol>
+
+The requester’s immediate [tool output is an empty string](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3171-L3181). Reading only that output would miss the subsequent result. The root matcher is stronger than a text search. It requires that **one** `agent_message` item has the worker as author, the root as recipient and the expected text. [Same-item assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/subagent_notifications.rs#L3325-L3334)
+
+## Write a handoff someone can verify
+
+For the CSV task, split the work only if there is an independent question. One reviewer could check the numeric rule while another inspects the [v2 input](/awesome-codex/labs/scores/scores-v2.csv). Give each a specific dataset version and forbid overlapping edits. A teaching example of the data reviewer’s return is below.
+
+```json
+{
+  "input": "scores-v2.csv",
+  "rule": "0 <= score <= 1",
+  "excluded_ids": ["r2"],
+  "valid_count": 2,
+  "valid_sum": "1.20",
+  "evidence": "data rows 1 and 3 contain 0.80 and 0.40"
+}
+```
+
+This is an example work product, separate from the Codex wire format. The parent can check the version, inspect the cited rows and divide the sum by the count. If a reviewer used v1, ask for a check on v2 before combining the reports. A completion notification alone has no such guarantee. Try the [final investigation](../#final-exercise) with a plausible report that cites the right filename.
+
 ## Research question
 
 **Does a structured handoff improve the parent's use of delegated evidence?** Give a child a versioned dataset to inspect. Supply the same finding to the parent as prose or as fields for dataset version, result, and evidence location. Keep the model and task fixed, then check whether the parent's conclusion uses the correct version and cites the supporting evidence.
@@ -64,6 +93,13 @@ The two v2 tools treat `/root` differently. In the `send_message` handler test, 
 2. Why does the v1 fixture poll the rollout before it sends the second user message?
 3. In the v2 peer follow-up, which thread receives the completion event, and which thread later sees the result in a model request?
 
-**Answers.** The spawn response gives the parent a child thread ID and possibly a nickname. Polling the rollout establishes that the notification has arrived before the follow-up tests whether the next request includes it. The v2 completion event belongs to the requesting sibling’s initiating turn. The worker’s result appears in a later request from its parent, the root thread.
+<details>
+<summary>Compare your answers</summary>
+
+1. The parent receives a child thread ID and possibly a nickname. A result may arrive later.
+2. Waiting for the rollout marker isolates delivery in the follow-up from a race with the child finishing.
+3. The requester’s initiating turn receives the activity event. The root, as the worker’s parent, receives the worker’s message in a later request. A missing message in the first request alone would be inconclusive.
+
+</details>
 
 Return to the [course overview](../) or design a handoff experiment in the [Research Lab](../../research/).

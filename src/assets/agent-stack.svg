@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 426" fill="none" role="img" aria-labelledby="stack-title stack-desc">
+  <title id="stack-title">The three parts of a tool call</title>
+  <desc id="stack-desc">An exploded view of the model, the Codex harness that routes a call and records its result, and tools such as the shell.</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg:root { --figure-line: #95bfaa; --figure-ink: #dcf4e7; }
+    }
+  </style>
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(27)">
+      <path d="M0 0v5" stroke="#0f4537" stroke-width="1.5"/>
+    </pattern>
+    <linearGradient id="board" x2=".74" y2="1">
+      <stop stop-color="#7bdaad"/><stop offset="1" stop-color="#27af7a"/>
+    </linearGradient>
+    <linearGradient id="cover" x2=".5" y2="1">
+      <stop stop-color="#f9ffea"/><stop offset="1" stop-color="#bee9c9"/>
+    </linearGradient>
+    <path id="rim" d="M-168-6-13-83Q0-89 13-83L168-6Q181 0 168 6L13 83Q0 89-13 83L-168 6Q-181 0-168-6Z"/>
+    <path id="edge" d="M-174.5 0v17q0 3 6.5 6L-13 100Q0 106 13 100L168 23q6.5-3 6.5-6V0"/>
+    <path id="shade" d="M0 86v17q6 0 13-3l155-77q6.5-3 6.5-6V0L13 83q-6 3-13 3Z"/>
+    <g id="port">
+      <path d="M0 0 22 11v8L0 8Z" fill="#164c3a"/>
+      <path d="M4 6.5 18 13.5" stroke="#aeffcb" stroke-width="1.2"/>
+    </g>
+    <g id="pad" fill="#fff7da" stroke="#22664e">
+      <ellipse rx="6" ry="3.5"/>
+      <ellipse rx="2" ry="1" fill="#39705a" stroke="none"/>
+    </g>
+    <g id="connector" fill="#fff4cf" stroke-width="1.5">
+      <path d="M0 0v26c0 5 13 5 13 0V0Z"/>
+      <ellipse cx="6.5" rx="6.5" ry="3.5" fill="#fffce0"/>
+      <path d="M9 5v21" stroke-width="3" opacity=".35"/>
+    </g>
+    <g id="trace" stroke="#24674f" stroke-width="1.35" stroke-linejoin="round">
+      <path d="m-49-13-26-13-25 .1-16 8m79 .1-31-15.5v-10M-57 0h-76m104-23-30-15v-10l-10-5m57 24-18-9v-24M0-34v-34"/>
+      <use href="#pad" x="-116" y="-18"/>
+      <use href="#pad" x="-133"/>
+      <use href="#pad" x="-68" y="-43"/>
+      <use href="#pad" x="-69" y="-53"/>
+      <use href="#pad" x="-30" y="-62"/>
+      <use href="#pad" y="-68"/>
+    </g>
+  </defs>
+
+  <!-- Registration marks and exploded assembly guides. -->
+  <g stroke="var(--figure-line, #537b6a)" stroke-width="1.2">
+    <path d="M39 102v212m395-212v212M236 6v405M15 90l433 214M15 309 448 94M46 299l190 97 200-100" stroke-dasharray="4 6" opacity=".62"/>
+    <path d="M33 102h12m-6-6v12M33 314h12m-6-6v12M230 410h12m-6-6v12m192-102h12m-6-6v12M428 102h12m-6-6v12"/>
+  </g>
+  <g transform="translate(236 294)" stroke="#123f34" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#rim" y="30" fill="url(#hatch)" opacity=".28" stroke="none"/>
+    <use href="#edge" fill="#a9cdb8"/>
+    <use href="#shade" fill="#578d75"/>
+    <use href="#shade" fill="url(#hatch)" stroke="none"/>
+    <use href="#rim" fill="#f9fae9"/>
+    <use href="#rim" transform="scale(.89)" stroke="#77a48c" stroke-width="1"/>
+    <path d="m-131 4 43 21h31l40 20 32-.2 64-32H110l20-10M-45 49l25 12h41l33-16" stroke="#539071" stroke-width="1.4"/>
+    <use href="#pad" x="-45" y="49"/>
+    <use href="#pad" x="54" y="45"/>
+    <use href="#connector" x="-148" y="-26"/>
+    <use href="#connector" x="135" y="-26"/>
+    <use href="#port" x="-145" y="22"/>
+    <use href="#port" x="-112" y="38.5"/>
+    <path d="m-43 76 19 9.5m-19-4.5 19 9.5" stroke-width="2.5"/>
+    <g transform="translate(0 -94)">
+      <use href="#edge" fill="#199463"/>
+      <use href="#shade" fill="#0e674f"/>
+      <use href="#rim" fill="url(#board)"/>
+      <use href="#rim" transform="scale(.9)" stroke="#a6ebbe" stroke-width="1.3"/>
+      <path d="M-140-3h37l40 20h39l19-9h63l48-24h16M-111 4h10l43 21h36l13-6h50l57-28h30M-76 29l25 12h38l12-6h34l40-20h30M-58 45l24 12h26l20-10h29l13-6" stroke="#0e684c" stroke-width="1.6"/>
+      <use href="#pad" x="-111" y="4"/>
+      <use href="#pad" x="-76" y="29"/>
+      <use href="#pad" x="103" y="15"/>
+      <use href="#pad" x="54" y="41"/>
+      <use href="#pad" x="-8" y="57"/>
+      <use href="#connector" x="-148" y="-26"/>
+      <use href="#connector" x="135" y="-26"/>
+      <path d="m-74 61 4 2m6 3 4 2m6 3 4 2" stroke="#e7ffbe" stroke-width="4"/>
+      <path d="M29 80v7m7-10v7m7-11v7m7-11v7m7-10v7m7-10v7m7-11v7m7-10v7m7-11v7m7-10v7" stroke="#91d9ad"/>
+    </g>
+    <g transform="translate(0 -190)">
+      <use href="#edge" fill="#b1d7bb"/>
+      <use href="#shade" fill="#8ab79c"/>
+      <use href="#shade" fill="url(#hatch)" stroke="none" opacity=".64"/>
+      <use href="#rim" fill="url(#cover)"/>
+      <use href="#rim" transform="scale(.935)" stroke="#74a588" stroke-width="1"/>
+      <use href="#trace"/>
+      <use href="#trace" transform="scale(-1 1)"/>
+      <use href="#trace" transform="scale(1 -1)"/>
+      <use href="#trace" transform="scale(-1 -1)"/>
+      <use href="#rim" transform="scale(.37)" fill="#236049"/>
+      <use href="#rim" transform="translate(0 -8) scale(.37)" fill="#f4af62" stroke-width="4"/>
+      <use href="#rim" transform="translate(0 -12) scale(.37)" fill="#145643" stroke-width="4"/>
+      <path d="m-27-13 17-1-1 10m12-3 21-10" stroke="#f0ffd8" stroke-width="5"/>
+      <path d="M-136 31v-6m7 9v-6m7 10v-6m7 9v-6m7 10v-6m7 9v-6m7 10v-6m7 9v-6m7 10v-6" stroke-width="2.5"/>
+      <ellipse cx="-28" cy="81" rx="4" ry="4.8" fill="#f99a4c" transform="skewY(4)"/>
+    </g>
+  </g>
+
+  <g stroke="var(--figure-line, #265745)" stroke-linecap="round" stroke-width="1.4">
+    <path d="m374 82 47-26h27M387 189l39-21h22M371 303l52-27h25"/>
+    <g fill="#ffb05b" stroke="#153e30">
+      <circle cx="374" cy="82" r="4.4"/>
+      <circle cx="387" cy="189" r="4.4"/>
+      <circle cx="371" cy="303" r="4.4"/>
+    </g>
+  </g>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" fill="var(--figure-ink, #173e34)" font-size="15" font-weight="600" letter-spacing="1.25">
+    <text x="461" y="61">MODEL</text>
+    <text x="461" y="173">HARNESS</text>
+    <text x="461" y="281">TOOLS</text>
+  </g>
+</svg>

@@ -1,0 +1,129 @@
+---
+import { readFileSync } from 'node:fs';
+import { inspectResult } from '../lib/trace.mjs';
+
+const load = (name: string) => JSON.parse(readFileSync('public/labs/tool-call/' + name, 'utf8'));
+const event = load('01-provider-event.json');
+const request = load('02-next-model-request.json');
+const call = event.item;
+const result = inspectResult(event, request);
+---
+<section class="inspector not-content" aria-label="Tool result simulator" data-lesson={JSON.stringify(event)}>
+  <div class="given">
+    <span class="step">01</span>
+    <div>
+      <strong>Provider response</strong>
+      <code>{call.name} → {JSON.parse(call.arguments).cmd}</code>
+      <code>call_id = {call.call_id}</code>
+    </div>
+  </div>
+  <form hidden autocomplete="off">
+    <div class="row">
+      <span class="step">02</span>
+      <strong>Next request</strong>
+      <button type="button">Reset example</button>
+    </div>
+    <div class="fields">
+      <label>Result call ID
+        <select name="id">
+          <option>{call.call_id}</option>
+          <option>other-call</option>
+        </select>
+      </label>
+      <label>Output items
+        <select name="copies">
+          <option value="1">One</option>
+          <option value="0">None</option>
+          <option value="2">Two identical copies</option>
+        </select>
+      </label>
+      <label>Exit code
+        <select name="exit">
+          <option value="0">0 · Success</option>
+          <option value="1">1 · Error</option>
+        </select>
+      </label>
+      <label>Output line
+        <select name="text">
+          <option>tool harness</option>
+          <option>wrong file</option>
+        </select>
+      </label>
+    </div>
+  </form>
+  <noscript>Enable JavaScript to change the fields, or use the offline checker below.</noscript>
+  <output aria-live="polite" aria-atomic="true" data-pass={String(result.ok)}>
+    <strong>{result.title}</strong>
+    <span>{result.reason}</span>
+  </output>
+  <details>
+    <summary>Inspect the next request as JSON</summary>
+    <pre><code>{JSON.stringify(request, null, 2)}</code></pre>
+  </details>
+</section>
+
+<script>
+  import { changeResult, inspectResult } from '../lib/trace.mjs';
+
+  for (const panel of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
+    const form = panel.querySelector('form')!;
+    const view = panel.querySelector('pre code')!;
+    const status = panel.querySelector('output')!;
+    const event = JSON.parse(panel.dataset.lesson!);
+    const original = JSON.parse(view.textContent!);
+
+    function update() {
+      const values = new FormData(form);
+      const request = changeResult(original, {
+        id: values.get('id'), copies: values.get('copies'),
+        exit: values.get('exit'), text: values.get('text'),
+      });
+      const report = inspectResult(event, request);
+      view.textContent = JSON.stringify(request, null, 2);
+      status.dataset.pass = String(report.ok);
+      status.querySelector('strong')!.textContent = report.title;
+      status.querySelector('span')!.textContent = report.reason;
+    }
+
+    form.hidden = false;
+    form.addEventListener('change', update);
+    form.querySelector('button')!.addEventListener('click', () => {
+      form.reset();
+      update();
+    });
+    update();
+  }
+</script>
+
+<style>
+  .inspector {
+    margin-block: 1.4rem 2rem;
+    border: 1px solid var(--rule);
+    border-radius: .85rem;
+    overflow: hidden;
+    background: var(--paper);
+    --pad: clamp(.95rem, 2vw, 1.45rem);
+  }
+  .given, .row { display: flex; align-items: center; gap: .8rem; }
+  .given { align-items: start; background: #13392e; color: #f9fff6; padding: var(--pad); }
+  .given code { display: block; font-size: .91rem; margin-top: .3rem; color: #b6f6cf; overflow-wrap: anywhere; }
+  .step { font: .87rem/2 var(--__sl-font-mono); color: var(--sl-color-text-accent); }
+  .given .step { color: #b6f6cf; }
+  form { padding: var(--pad); }
+  .row { flex-wrap: wrap; }
+  button { margin-left: auto; color: var(--sl-color-text-accent); font-size: .88rem; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: .23rem; padding: .22rem; }
+  .fields { display: grid; gap: .85rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem,100%), 1fr)); margin-top: .9rem; }
+  label { font-size: .91rem; font-weight: 620; }
+  select { display: block; background: var(--surface); color: var(--sl-color-white); font: .9rem/1.5 var(--__sl-font-mono); border: 1px solid var(--rule-strong); border-radius: .4rem; width: 100%; padding: .55rem; margin-top: .2rem; cursor: pointer; }
+  output { margin: 0 var(--pad) var(--pad); padding: .8rem 1rem; background: var(--tint); display: block; font-size: .95rem; border-left: 3px solid var(--sl-color-accent); }
+  output strong { display: block; color: var(--sl-color-text-accent); }
+  output[data-pass="false"] { border-color: var(--rust); background: color-mix(in srgb, var(--rust) 7%, var(--paper)); }
+  output[data-pass="false"] strong { color: var(--rust); }
+  details { border-top: 1px solid var(--rule); }
+  summary { padding: .85rem var(--pad); font-weight: 600; cursor: pointer; color: var(--sl-color-text-accent); font-size: .95rem; }
+  pre { padding: 1rem; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; font: .83rem/1.65 var(--__sl-font-mono); }
+  noscript { padding: var(--pad); }
+  @media (scripting: none) {
+    noscript { display: block; }
+  }
+</style>

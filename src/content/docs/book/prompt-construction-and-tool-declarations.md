@@ -5,7 +5,17 @@ description: Trace where Codex serializes instructions and tool schemas, then in
 
 The [tool-call chapter](../one-turn-one-tool-call/) starts when a model requests a tool. Here we follow what Codex sends before the model can make that choice. A prompt in the harness includes ordered conversation items, tool specifications, instructions, and response settings. [Prompt fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/client_common.rs#L21-L47)
 
-**Evidence.** Source, upstream assertions, and their checked-in request snapshot inspected for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The fixture varies both the provider configuration and the serialization mode. Its regular OpenAI Responses case disables incremental tools, while regular Responses cases for other providers exercise incremental declarations. Read the parameter values before applying a snapshot to a specific configuration. [Fixture cases](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L155-L175)
+**Evidence.** This chapter compares the Rust implementation, the test assertions and a checked-in request snapshot for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The fixture varies both the provider configuration and the serialization mode. Its regular OpenAI Responses case disables incremental tools, while regular Responses cases for other providers exercise incremental declarations. Read the parameter values before applying a snapshot to a specific configuration. [Fixture cases](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L155-L175)
+
+## Separate three questions
+
+Suppose you ask for a score report. `AGENTS.md` may supply the range rule. An MCP server may advertise a `score_rule` tool. The tool might never be called. All three facts are compatible.
+
+- **Instructions** describe how to act. Search the ordered input for a particular rule. [Project instruction probe](../../guides/project-instructions/#inspect-a-nested-instruction)
+- **Declarations** describe callable operations. Find the name, description and argument schema for a tool in the applicable catalog.
+- **Invocations** record a choice to use a tool. Look for an actual function call and then its output. [Call and observation](../one-turn-one-tool-call/#read-the-two-records-side-by-side)
+
+Finding a name in the user’s message only proves it was mentioned. Inspect the item’s role and type, then the declaration itself.
 
 ## Where the declarations go
 
@@ -29,6 +39,28 @@ It compares the first four requests pairwise and requires each earlier `input` t
 
 Read the recorded Regular Responses snapshot side by side with the fixture. Request two adds the user message at index 05. In request three, indices 00–05 are still present. Item 06 announces an update, 07 declares the changed `functions.exec`, 08 carries the replacement instructions, and 09 holds the new user message. To reconstruct the available tools at item 09, apply the new definition to the earlier catalog. Item 07 alone contains only the change. [Snapshot excerpt](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/snapshots/all__suite__scenarios__incremental_tools__incremental_tools_regular_responses.snap#L44-L89)
 
+## Reconstruct the effective catalog
+
+Use a smaller catalog to practice the update rule. The following is a **teaching model** of replacing a named definition. It leaves out namespaces, hosted tools and removals. You can paste it into Python 3.
+
+```python
+initial = {"read": "Read a path", "exec": "Run a command"}
+change = {"exec": "Review the command before running it"}
+current = {**initial, **change}
+assert current["read"] == initial["read"]
+assert current["exec"] == change["exec"]
+
+old = ["catalog", "instructions", "user A"]
+new = old + ["update", "user B"]
+assert new[:len(old)] == old
+rewritten = ["new catalog", "instructions", "user A", "user B"]
+assert rewritten[:len(old)] != old
+```
+
+Two requests can offer the same effective tools while having different prefixes. Conversely, a prefix can be preserved while a later item changes the effective definition. A comparison of `input` also says nothing about equality of top-level fields such as `model`.
+
+The upstream case makes a stronger placement check. In the regular incremental branch it requires top-level hosted web search and excludes it from every `additional_tools` item. The test examines the **first four** requests for prefix preservation. It expects six captured requests on the incremental path and four on the other path. These are counts for this particular scripted conversation. [Counts, prefix and placement checks](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/scenarios_incremental_tools.rs#L298-L335)
+
 ## Research question
 
 How does the placement of an updated tool schema affect argument validity? Hold tool semantics, user task, and model fixed. Change one required field, then compare requests that replace the full catalog with requests that append the same change. Measure whether the first attempted call uses the updated field and record request size separately.
@@ -37,7 +69,15 @@ How does the placement of an updated tool schema affect argument validity? Hold 
 
 1. Where would you look for the hosted web-search declaration in the Regular Responses incremental case?
 2. What observation shows that the runtime appended the tool change without rewriting earlier inputs?
+3. A tool is missing from the latest update. Does that show it was removed?
 
-**Answers.** Inspect top-level `tools` for hosted web search. Compare the ordered `input` arrays and verify that the earlier array remains an exact prefix when the changed declaration appears.
+<details>
+<summary>Compare your answers</summary>
+
+1. Inspect `tools` for the hosted declaration in that branch. Search the input items separately for direct tool declarations.
+2. Compare the complete earlier `input` array to the start of the later array. A shared final message or matching length is insufficient.
+3. No. An incremental update can leave an unchanged tool implicit. Reconstruct the prior catalog and apply the update and any removal records.
+
+</details>
 
 Continue with [Model Requests and Streaming](../model-requests-and-streaming/) to follow the request and the response events.

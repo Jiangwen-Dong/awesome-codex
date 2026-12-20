@@ -1,0 +1,119 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const { siteTitle, siteTitleHref, id, hasSidebar } = Astro.locals.starlightRoute;
+const links = [
+  { text: 'Start here', slug: 'start', active: id === 'start' || id.startsWith('start/') },
+  { text: 'Guides', slug: 'guides/prompt-to-patch', active: id.startsWith('guides/') },
+  { text: 'Course', slug: 'book', active: id === 'architecture' || id === 'book' || id.startsWith('book/') },
+  { text: 'Lab', slug: 'trace-lab', active: ['trace-lab', 'research'].includes(id) },
+  { text: 'Reference', slug: 'resources', active: ['resources', 'source-map', 'glossary', 'roadmap'].includes(id) },
+];
+---
+
+<div class="masthead">
+  <a class="brand" href={siteTitleHref}>
+    <img src={siteTitleHref + 'mark.svg'} width="34" height="34" alt="" />
+    <span translate="no">{siteTitle}</span>
+  </a>
+  <nav aria-label="Handbook" class="print:hidden">
+    {links.map(({ text, slug, active }) => (
+      <a href={siteTitleHref + slug + '/'} aria-current={active ? 'location' : undefined}>{text}</a>
+    ))}
+  </nav>
+  <div class="controls print:hidden">
+    <Search />
+    <div class:list={['preferences', { 'in-sidebar': hasSidebar }]}>
+      <div class="github"><SocialIcons /></div>
+      <ThemeSelect />
+    </div>
+  </div>
+</div>
+
+<script>
+  // Include the platform-specific shortcut that Starlight prints on the button.
+  const search = document.querySelector<HTMLButtonElement>('site-search [data-open-modal]');
+  const shortcut = search?.querySelector('kbd')?.textContent;
+  if (search && shortcut) search.ariaLabel = [search.ariaLabel, shortcut].join(' ');
+</script>
+
+<style>
+  .masthead, nav, .controls, .preferences, .brand, .github {
+    display: flex;
+    align-items: center;
+  }
+  .masthead {
+    height: 100%;
+    gap: clamp(1rem, 3.5vw, 3.5rem);
+    margin-inline: auto;
+  }
+  :global(:root:not([data-has-sidebar])) .masthead { max-width: var(--home-width); }
+  .brand {
+    gap: .6rem;
+    font-size: 1.16rem;
+    letter-spacing: -.045em;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  a { text-decoration: none; color: var(--sl-color-white); }
+  nav { gap: clamp(1rem, 2.3vw, 2.45rem); height: 100%; }
+  nav a {
+    position: relative;
+    font-weight: 550;
+    font-size: .945rem;
+    color: var(--sl-color-gray-2);
+    padding-block: .5rem;
+  }
+  nav a[aria-current], a:hover { color: var(--sl-color-text-accent); }
+  nav a[aria-current]::after {
+    position: absolute;
+    content: '';
+    bottom: -.22rem;
+    inset-inline: 0;
+    height: 2px;
+    background: currentColor;
+  }
+  .controls { margin-inline-start: auto; gap: 1.5rem; }
+  .controls :global(site-search button[data-open-modal]) {
+    border: 1px solid var(--rule);
+    border-radius: .55rem;
+    background: var(--surface);
+    height: 2.35rem;
+    color: var(--sl-color-gray-3);
+    min-width: min(16vw, 13rem);
+  }
+  .controls :global(site-search button[data-open-modal]:hover) { border-color: var(--sl-color-accent); }
+  .preferences { gap: 1.25rem; }
+  .github { padding-inline-end: 1.2rem; border-inline-end: 1px solid var(--rule); }
+  .github :global(a) { color: var(--sl-color-white); font-size: 1.18rem; }
+  .github :global(a:hover) { color: var(--sl-color-accent); }
+  @media (max-width: 62rem) {
+    nav { display: none; }
+  }
+  @media (max-width: 49.99rem) {
+    .masthead, .controls, .preferences { gap: .65rem; }
+    .brand { font-size: 1.03rem; gap: .45rem; }
+    .brand img { width: 1.85rem; height: 1.85rem; }
+    .controls :global(site-search button[data-open-modal]) {
+      background: none;
+      border: none;
+      min-width: 2rem;
+      color: var(--sl-color-white);
+    }
+    .in-sidebar { display: none; }
+    .github { padding: 0; border: 0; }
+    .preferences :global(starlight-theme-select) { margin-left: .6rem; }
+    .preferences :global(starlight-theme-select select) {
+      font-size: 1rem;
+      padding: 0;
+      width: 2rem;
+      color: transparent;
+      height: 2.4rem;
+    }
+    .preferences :global(starlight-theme-select .caret) { display: none; }
+    .preferences :global(starlight-theme-select .label-icon) { font-size: 1.16rem; }
+  }
+  @media (max-width: 21rem) { .github { display: none; } }
+</style>

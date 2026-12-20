@@ -1,33 +1,67 @@
 ---
 title: Tools and Approvals
-description: Understand tool requests, sandbox boundaries, and approval prompts in Codex CLI.
+description: Choose a sandbox for a task, inspect an approval request and distinguish permission failures from command failures.
 ---
 
-When a model asks to use a tool, the Codex runtime interprets the request and decides whether and how to execute it. For shell execution, two settings are useful to keep separate. The **sandbox** defines where and how a command may run. The **approval policy** governs when the runtime can ask a reviewer to approve an action. [Agent approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security) · [Source walkthrough](../../book/one-turn-one-tool-call/)
+A prompt can ask Codex to leave a file alone. A sandbox can restrict where a command may write. An approval policy controls when Codex can request a review. You need to know which of these controls you are looking at when a task stops.
 
 ## Choose a mode for the task
 
-| Task | Example CLI mode | What to expect |
+| Task | Interactive CLI example | Check before starting |
 |---|---|---|
-| Inspect a file or explain a code path | `codex --sandbox read-only --ask-for-approval on-request` | Commands can inspect files within the active read-only policy. An action outside that policy can require approval. |
-| Edit a repo and run its tests | `codex --sandbox workspace-write --ask-for-approval on-request` | Edits can use the configured writable roots. Protected paths and operations outside the policy can still require approval. |
+| Inspect the three-row CSV | `codex --sandbox read-only --ask-for-approval on-request` | The current folder contains only the intended exercise. No file needs to change. |
+| Repair the mean helper | `codex --sandbox workspace-write --ask-for-approval on-request` | The writable roots include the scratch project. You know which files should change. |
 
-These commands illustrate interactive CLI settings. The effective permissions can depend on configuration and administrator policy. In an interactive session, read **Directory** and **Permissions** in `/status`, then use `/permissions` to inspect the available choices. Use `/debug-config` to see which configuration layers and managed requirements apply. [Status example](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_reasoning_details.snap#L12-L15) · [Config display](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/tui/src/debug_config.rs#L122-L165) [Sandbox and approval combinations](https://learn.chatgpt.com/docs/agent-approvals-security#common-sandbox-and-approval-combinations)
+A sandbox sets boundaries for model-generated commands. `on-request` lets the runtime request review in supported situations. The reviewer can depend on the effective configuration. A request outside the scope can be denied. A read-only session still lets the model read permitted data. Use synthetic files in the exercises. [Agent approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security) · [CLI options](https://learn.chatgpt.com/docs/cli/reference)
 
 ## Check the effective scope
 
-Open Codex in the scratch repo using the read-only command above. Compare the active working directory and writable roots in `/status` with the task. Then open `/permissions` to see the current options. Decide before you submit whether the task requires reading a file only or writing a specific artifact. [Inspect settings](https://learn.chatgpt.com/docs/developer-settings#inspect-your-settings)
+In the interactive CLI, use `/status` to compare the active directory and permissions with the task. Inspect `/permissions` for available modes. If a setting seems to have no effect, open `/debug-config` and check which configuration layers or managed requirements apply. [Inspect settings](https://learn.chatgpt.com/docs/developer-settings#inspect-your-settings) · [Status example](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_reasoning_details.snap#L12-L15) · [Config display](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/tui/src/debug_config.rs#L122-L165)
 
-| Observation | What to examine |
-|---|---|
-| A command completes | Inspect executed arguments, exit status, and the expected artifact. |
-| A write needs approval | Read the target path and the requested operation before deciding. |
-| The command returns an error | Check its output and whether the shell actually started. Argument validation, execution, and authorization fail at different stages. |
+**Before allowing edits**, save a baseline from a shell you control.
+
+```sh
+pwd
+git status --short
+git diff --stat
+git diff --cached --stat
+```
+
+Together these reveal the location, untracked files and existing changes in the working tree and index. After the run, repeat them and inspect the relevant diffs. For a report that should leave no new file, check status as well as the source checksum. For a patch, [run the regression tests yourself](../prompt-to-patch/#review-the-actual-change).
+
+### Whose action is it?
+
+Consider `codex exec --sandbox read-only --json "$prompt" > "$trace_file"`. Your shell opens the trace file for redirection. A command proposed by the model runs under the selected policy. A separately launched MCP server has its own capabilities. Review a server’s executable and the resources it can reach before you configure it. [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) · [MCP Integration](../mcp-integration/)
 
 ## Read an approval request
 
-1. Identify the operation, working directory, and affected files or services.
-2. Compare its effect with the task. For a CSV inspection, reading the file fits the request. Writing a report to disk changes the scope.
-3. Decide based on the requested action and its side effects. If a different action is needed, describe it in the prompt and check the new request.
+Compare the proposed action with the requested outcome. Check the working directory, arguments, redirections, chained commands and external destinations. Distinguish approval of a single action from a proposed persistent rule.
 
-A completion message from the agent is a report of what it observed. For an edit or a command, also inspect the changed files or recorded result when you need evidence of the effect. The [tool-call walkthrough](../../book/one-turn-one-tool-call/#what-the-test-checks) shows how an upstream test checks that command output reaches the next model request. For a declined command, compare the completed command status with the reason passed back to the model. [Trace an approval decision](../../book/tool-failures-and-continuation/#trace-an-approval-decision)
+| Proposed action in a CSV inspection | How to reason about it |
+|---|---|
+| `cat scores.csv` | Reading the sample fits the task. Verify that the working directory is the scratch repo. |
+| `python3 score_report.py > report.txt` | The redirect creates or replaces a file. Inspect the script too. If you only asked for a reply, request the result in chat. |
+| Upload the CSV to a remote service | A local arithmetic check needs no upload. Decline that action and keep the work local. |
+| Change permissions after an argument error | Check the tool schema first. A missing required field will remain missing under broader permissions. |
+
+These are review exercises. Whether the CLI actually prompts for any particular command depends on the active policy, platform and rules. [Common combinations](https://learn.chatgpt.com/docs/agent-approvals-security#common-sandbox-and-approval-combinations)
+
+## Locate a failure before retrying
+
+| Observation | Evidence to inspect | Sensible next action |
+|---|---|---|
+| Handler rejected the input | Error names a missing field. No corresponding state update occurred. | Correct the arguments. [Plan repair](../../book/tool-failures-and-continuation/#follow-a-scripted-repair) |
+| Approval was declined | A completed command item can have no exit code. The provider receives a reason in the [approval fixture](../../book/tool-failures-and-continuation/#trace-an-approval-decision). | Respect the decision and choose a permitted way to complete the task. |
+| A command returned a nonzero code | Read stderr and the actual path. A wrapper or sandbox launcher can fail before the intended program starts. | Verify the environment and repair the specific failure. |
+| The tool reported success | Compare the intended artifact with the baseline. | Run the acceptance test. An exit status alone cannot verify the user’s goal. |
+
+<details>
+<summary>Practice with a misleading result</summary>
+
+An agent reports “done” and the provider request has the right call ID. The output says `sandbox_apply: Operation not permitted`. Which facts do you have?
+
+The harness returned an observation associated with the call. The sandbox launcher reported an error. The intended command’s work remains unverified. This happened during a nested-sandbox run of the [tool probe](../../research/#run-the-pinned-cli-against-a-scripted-provider). Check the host’s support for the requested sandbox. Avoid widening access just to make a check pass.
+
+</details>
+
+Next, [check structured answers](../structured-output/) or [follow the approval and hook fixtures](../../book/tool-failures-and-continuation/#trace-an-approval-decision).

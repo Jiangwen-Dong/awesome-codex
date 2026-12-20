@@ -1,0 +1,9 @@
+{"type":"thread.started","thread_id":"example"}
+{"type":"turn.started"}
+{"type":"error","message":"Example reconnect before a successful retry"}
+{"type":"item.started","item":{"id":"i1","type":"command_execution","command":"cat score.csv","status":"in_progress","exit_code":null,"aggregated_output":""}}
+{"type":"item.completed","item":{"id":"i1","type":"command_execution","command":"cat score.csv","status":"failed","exit_code":1,"aggregated_output":"No such file"}}
+{"type":"item.started","item":{"id":"i2","type":"command_execution","command":"cat scores.csv","status":"in_progress","exit_code":null,"aggregated_output":""}}
+{"type":"item.completed","item":{"id":"i2","type":"command_execution","command":"cat scores.csv","status":"completed","exit_code":0,"aggregated_output":"id,score\nr1,0.80\nr2,1.20\nr3,0.40\n"}}
+{"type":"item.completed","item":{"id":"i3","type":"agent_message","text":"scores.csv — invalid: r2. Valid mean: 0.60."}}
+{"type":"turn.completed","usage":{"input_tokens":0,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":0,"reasoning_output_tokens":0}}

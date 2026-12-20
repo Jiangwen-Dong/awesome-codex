@@ -1,40 +1,114 @@
 ---
-const { data } = Astro.locals.starlightRoute.entry;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+import { Icon } from '@astrojs/starlight/components';
+import AgentStack from '../assets/agent-stack.svg';
+
+const { entry, siteTitleHref: base } = Astro.locals.starlightRoute;
 ---
 
 <section class="home-hero" aria-labelledby="_top">
-  <div class="home-intro">
-    <a class="snapshot-link" href={base + 'source-map/'}>
-      Codex CLI 0.172.0 source snapshot
-    </a>
-    <h1 id="_top" data-page-title>{data.title}</h1>
-    <p class="home-lead">{data.hero?.tagline}</p>
-    <div class="home-actions">
-      <a class="home-action primary" href={base + 'start/first-session/'}>Run the CSV exercise</a>
-      <a class="home-action secondary" href={base + 'book/'}>Start the course</a>
+  <div class="intro">
+    <div class="eyebrow">An independent field guide</div>
+    <h1 id="_top" data-page-title>Codex <em>Internals</em></h1>
+    <p>{entry.data.hero?.tagline}</p>
+    <div class="actions">
+      <a class="primary" href={base + 'start/first-session/'}>
+        Try the first exercise <Icon name="right-arrow" size="1.2rem" />
+      </a>
+      <a href={base + 'book/'}><Icon name="open-book" size="1.15rem" /> Read the course</a>
     </div>
   </div>
-
-  <figure class="turn-trace">
-    <figcaption>Inside one turn</figcaption>
-    <ol>
-      <li>
-        <span>Model returns a tool call</span>
-        <code>exec_command</code>
-      </li>
-      <li>
-        <span>Codex runs the command</span>
-        <code>echo tool harness</code>
-      </li>
-      <li>
-        <span>Next model request carries the result</span>
-        <code>function_call_output</code>
-      </li>
-    </ol>
-    <div class="trace-footer">
-      <code>call_id = exec-command-tool-call</code>
-      <a href={base + 'book/one-turn-one-tool-call/#what-the-test-checks'}>See the assertion</a>
-    </div>
+  <figure>
+    <AgentStack />
+    <figcaption>
+      <span>Fig. 01</span>
+      <a href={base + 'architecture/'}>Inside the agent loop <Icon name="right-arrow" /></a>
+    </figcaption>
   </figure>
 </section>
+
+<style>
+  .home-hero {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: clamp(2.75rem, 4vw, 4.25rem) 2.6rem;
+  }
+  .eyebrow { display: flex; gap: .8rem; align-items: center; }
+  .eyebrow::before { content: ''; height: 2px; width: 2rem; background: var(--sl-color-accent); }
+  .intro h1 {
+    max-width: 9ch;
+    font-size: clamp(5.2rem, 9vw, 7.5rem);
+    line-height: .88;
+    font-weight: 520;
+    letter-spacing: -.036em;
+    margin-block: 1.85rem .75rem;
+    overflow-wrap: normal;
+  }
+  h1 em { font-weight: 435; color: var(--hero-accent); }
+  p { max-width: 42ch; font-size: clamp(1.075rem, 1.55vw, 1.27rem); line-height: 1.55; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.85rem; }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 3rem;
+    padding: .75rem 1.15rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: .55rem;
+    color: var(--sl-color-white);
+    font-size: .95rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  .actions .primary { background: var(--button); border-color: var(--button); color: var(--on-button); }
+  .actions a:hover { background: var(--tint); border-color: var(--sl-color-accent); }
+  .actions .primary:hover { background: var(--button-hover); }
+  figure {
+    position: relative;
+    margin: 0;
+    color: var(--sl-color-gray-3);
+    isolation: isolate;
+  }
+  figure::before {
+    content: '';
+    position: absolute;
+    inset: -2% 0 0;
+    z-index: -1;
+    background: radial-gradient(var(--rule-strong) .8px, transparent 1.1px) center / 15px 15px;
+    mask-image: radial-gradient(ellipse closest-side, #000 30%, transparent 110%);
+  }
+  figure :global(svg[role="img"]) { width: 100%; height: auto; display: block; }
+  figcaption {
+    display: flex;
+    gap: .8rem;
+    align-items: center;
+    justify-content: center;
+    font: .8rem/1.6 var(--__sl-font-mono);
+  }
+  figcaption span { padding-right: .8rem; border-right: 1px solid var(--rule-strong); }
+  figcaption a { color: var(--sl-color-gray-2); text-decoration: none; display: flex; align-items: center; gap: .5rem; }
+  figcaption a:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
+  @media (min-width: 53rem) {
+    .home-hero { grid-template-columns: 1fr 1.08fr; }
+    figure { padding-inline-start: 1.5%; }
+  }
+  @media (max-width: 52.99rem) {
+    .home-hero { padding-block: 2.5rem 1.75rem; }
+    figure { width: min(100%, 26rem); margin-inline: auto; }
+    .intro h1 { font-size: clamp(4.4rem, 14vw, 6rem); max-width: none; }
+    p { max-width: 52ch; }
+  }
+  @media (max-width: 34rem) {
+    .intro h1 { max-width: 9ch; font-size: clamp(4.35rem, 20vw, 6rem); margin-bottom: .85rem; }
+    .actions { gap: .5rem; margin-top: 1.35rem; }
+    .actions a { padding: .55rem .75rem; min-height: 2.75rem; font-size: .88rem; gap: .45rem; }
+  }
+  @media (max-width: 26rem) {
+    .actions { display: grid; grid-template-columns: 1.1fr 1fr; }
+    .actions a { font-size: .855rem; padding: .65rem .25rem; }
+    .actions a :global(svg) { display: none; }
+  }
+  @media (max-width: 21rem) { .actions { grid-template-columns: 1fr; } }
+</style>

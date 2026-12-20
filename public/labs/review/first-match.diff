@@ -1,0 +1,18 @@
+--- a/src/lib/trace.mjs
++++ b/src/lib/trace.mjs
+@@ -16,12 +16,9 @@
+ export function inspectResult(event, request) {
+-  const matches = request.input.filter(
++  const match = request.input.find(
+     (item) => item.type === 'function_call_output' && item.call_id === event.item.call_id,
+   );
+-  if (!matches.length) {
++  if (!match) {
+     return { ok: false, title: 'No matching result', reason: 'Look for the output item with the original call ID. A copy of the call itself carries no result.' };
+   }
+-  if (matches.length > 1) {
+-    return { ok: false, title: 'Duplicate results', reason: 'Two outputs claim the same call. This exercise requires exactly one match, even when their text agrees.' };
+-  }
+-  const [metadata, output] = matches[0].output.split('Output:\n');
++  const [metadata, output] = match.output.split('Output:\n');
+   if (!metadata.split('\n').includes('Process exited with code 0')) {

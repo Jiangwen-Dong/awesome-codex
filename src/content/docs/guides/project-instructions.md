@@ -1,51 +1,87 @@
 ---
 title: Project Instructions
-description: Give Codex repo-specific guidance with AGENTS.md and verify which scope applies.
+description: Put a reusable rule in AGENTS.md, test the directory scope and distinguish discovery from compliance.
 ---
 
-Use `AGENTS.md` for rules that should carry across tasks in a repository, such as validation commands and the files a task is expected to preserve. Use the task prompt for the current request. [Official AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+A teammate should be able to ask for “the score report” without restating the calculation every time. Put that convention in `AGENTS.md`. Keep the filename for today’s report and any one-off exceptions in the task prompt. [Official instructions guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 
 ## Give the example repo a reusable rule
 
-In the scratch repo from [Your First Session](../../start/first-session/), create an `AGENTS.md` at the repository root.
+In the [CSV scratch repo](../../start/first-session/#set-up-a-scratch-repo), create `AGENTS.md` at the Git root. This example describes the rule and an observable output for the empty case.
 
 ```markdown
 # Score reporting
 
 - Treat scores outside the inclusive range [0, 1] as invalid.
-- Exclude invalid scores from the mean and round the result to two decimal places.
-- Report the file name and the invalid row IDs.
+- Exclude invalid values from both the sum and the count.
+- Round the valid mean half up to two decimal places.
+- If no scores qualify, report the mean as undefined.
+- Name the input file and report invalid IDs in file order.
+- Leave the source CSV unchanged.
 ```
 
-Start a new run from that repository. The prompt can now ask for the report without repeating the validation rule.
+Start a fresh run from the root. If Codex asks about trust, review the contents of the disposable project you created. Project trust also affects configuration and tools. [Configuration scope](https://learn.chatgpt.com/docs/config-file/config-basic#configuration-precedence)
 
 ```sh
 codex exec --sandbox read-only 'Give me the score report for scores.csv.'
 ```
 
-For the running example, compare the result with `r2` as the invalid row and `0.60` as the valid mean. If you are testing instruction discovery, check whether the answer follows the rule and whether the run started in the directory you intended.
+A correct report names `scores.csv`, identifies `r2` and shows `0.60`. This checks behavior on one input. A model could guess the correct range. To find out whether Codex loaded the file, inspect an instruction that would be difficult to guess.
 
 ## Understand the loading order
 
-For an explicitly untrusted project, the loader skips repository instructions. In a trusted project, Codex collects global guidance, then starts at the project root and walks down to the current working directory. It picks at most one instructions file per directory. `AGENTS.override.md` takes precedence over `AGENTS.md` in the same directory, and configured fallback filenames come after them. More specific guidance appears later in the combined instructions. [Trust and size gate](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agents_md.rs#L60-L69) · [Discovery and overrides](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)
+For this single-workspace example, think of discovery as a walk along the directories from project root to current working directory. Global guidance comes first. Each directory contributes **at most one** file, with `AGENTS.override.md` preferred over `AGENTS.md`, followed by configured fallback filenames. A child override replaces its same-directory candidate. Guidance already selected from the root remains in the combined input. [Discovery rules](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance) · [Pinned search path](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agents_md.rs#L198-L225)
 
-If one part of a larger repository has its own validation command, give that directory its own instructions and start the run there. An instruction file in a child directory lies outside the startup discovery path when Codex starts at the root. [Project instruction scope](https://learn.chatgpt.com/docs/agent-configuration/agents-md#layer-project-instructions)
+```text
+codex-first-session/
+├── AGENTS.md                  range, rounding, preservation
+├── scores.csv
+└── reports/
+    ├── AGENTS.md              summary table
+    └── AGENTS.override.md     plain-text list, added in step two
+```
+
+| Launch directory and state | Project instructions to expect |
+|---|---|
+| Root, trusted | Root rules only. Merely mentioning `reports/` in the prompt does not move the starting directory. |
+| `reports/`, before adding the override | Root rules and the summary table. |
+| `reports/`, after adding the override | Root rules and the plain-text list. |
+| `reports/`, explicitly untrusted project | No project rules in this check. [Trust gate](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agents_md.rs#L60-L69) |
 
 ## Inspect a nested instruction
 
-From the scratch repo root, make a subdirectory with a single extra instruction. The debug command prints the input assembled locally for the supplied prompt in Codex CLI 0.172.0. [Debug command implementation](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/cli/src/main.rs#L2235-L2244)
+Run these commands from the scratch repo root. They create a new `reports` directory and put the prompt captures in a private temporary directory. Captures can include global instructions and local paths. Keep them out of Git. The [experimental debug command](https://learn.chatgpt.com/docs/cli/reference#codex-debug-prompt-input) renders the assembled input locally. [Pinned implementation](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/cli/src/main.rs#L2235-L2244)
 
 ```sh
-mkdir reports
-printf 'Include a summary table in score reports.\n' > reports/AGENTS.md
-codex debug prompt-input 'Give me the score report.' > root-input.json
-(cd reports && codex debug prompt-input 'Give me the score report.') > nested-input.json
+captures=$(mktemp -d) &&
+mkdir reports &&
+printf 'Include a summary table in score reports.\n' > reports/AGENTS.md &&
+codex debug prompt-input 'Give me the score report.' > "$captures/root.json" &&
+(cd reports && codex debug prompt-input 'Give me the score report.') > "$captures/nested.json"
 ```
 
-Search both JSON files for `Include a summary table in score reports.` Expect one capture containing that sentence, `nested-input.json`. You should see the root’s score-reporting rule in both. In a local 0.172.0 check, the trusted root and nested captures followed that pattern. With the scratch repository explicitly marked untrusted in the temporary home’s config, both rules were absent from the nested capture. This checks the input available to the agent. To check whether the model follows the instruction, evaluate its report separately.
+Search without printing the full prompt. The first command should list both captures. The second should list only `nested.json`.
+
+```sh
+grep -lF 'Treat scores outside the inclusive range' "$captures"/*.json
+grep -lF 'Include a summary table' "$captures"/*.json
+```
+
+Now add the override inside the new directory. In the new capture, expect the root rule and the plain-text instruction. The table rule should appear only in the earlier nested capture.
+
+```sh
+printf 'Use a plain-text list for score reports.\n' > reports/AGENTS.override.md &&
+(cd reports && codex debug prompt-input 'Give me the score report.') > "$captures/override.json"
+grep -lF 'Use a plain-text list' "$captures"/*.json
+grep -lF 'Include a summary table' "$captures"/*.json
+```
 
 ## Diagnose unexpected behavior
 
-Check the working directory, any `AGENTS.override.md` along its path, and the instructions-size budget if a file is long. Start a fresh run in the target directory when comparing different instruction files. [Discovery troubleshooting](https://learn.chatgpt.com/docs/agent-configuration/agents-md#troubleshoot-discovery-issues)
+- **Both project rules are missing.** Check `pwd`, the Git root and the trust decision. An explicitly untrusted project and a zero instruction budget each stop project instruction loading.
+- **The file starts correctly but its last rule is absent.** The pinned loader limits the combined bytes. A file can be truncated to the remaining budget. Move critical conventions earlier and shorten repeated material. [Budget and truncation](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agents_md.rs#L143-L187)
+- **The rule is present but the result is wrong.** Recheck the data and the requested format, then test a second input such as [no-valid.csv](/awesome-codex/labs/scores/no-valid.csv). More discovery debugging will not tell you whether the model applied the rule.
 
-Read [Tools and Approvals](../tools-and-approvals/) for runtime permissions or [Configuration and Skills](../configuration-and-skills/) to turn the score-report procedure into a reusable skill.
+**Reproduced on arm64 macOS.** The [guide probe](../../research/#verify-the-cli-guides) checks all four rows of the table using temporary projects and native CLIs 0.172.0 and 0.179.0. It inspects the prompt input without asking a live model for a report.
+
+Next, compare a written convention with an enforced execution boundary in [Tools and Approvals](../tools-and-approvals/).

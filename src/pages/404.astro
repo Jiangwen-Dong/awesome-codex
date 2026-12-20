@@ -1,0 +1,28 @@
+---
+import StarlightPage, { type StarlightPageProps } from '@astrojs/starlight/components/StarlightPage.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(base + '404.html', Astro.site).href;
+const frontmatter: StarlightPageProps['frontmatter'] = {
+  title: 'Page not found',
+  description: 'Recover a missing handbook link or search for a Codex concept.',
+  template: 'splash',
+  pagefind: false,
+  head: [
+    { tag: 'meta', attrs: { name: 'robots', content: 'noindex' } },
+    { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
+    { tag: 'meta', attrs: { property: 'og:url', content: canonical } },
+  ],
+};
+---
+<StarlightPage frontmatter={frontmatter}>
+  <p>The address doesn’t match a handbook page. Search for a term like <code>call_id</code> or <code>AGENTS.md</code>, or try one of these starting points.</p>
+  <ul>
+    <li><a href={base}>Handbook home</a> for all learning paths.</li>
+    <li><a href={base + 'start/first-session/'}>Your First Session</a> for the CSV exercise.</li>
+    <li><a href={base + 'trace-lab/'}>Tool Call Lab</a> for a browser exercise.</li>
+    <li><a href={base + 'book/'}>Concepts Course</a> for the eight chapters.</li>
+    <li><a href={base + 'source-map/'}>Source Map</a> for Rust files and test filters.</li>
+    <li><a href={base + 'glossary/'}>Glossary</a> for a term or identifier.</li>
+  </ul>
+</StarlightPage>

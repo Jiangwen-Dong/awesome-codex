@@ -1,35 +1,62 @@
 ---
 title: Roadmap
-description: What Codex Internals learned from DeepSeek Harness and what the handbook will cover next.
+description: Explore open Codex experiments, the evidence needed to complete them and the process for updating the handbook.
 ---
 
-## What we learned from DeepSeek Harness
+This roadmap tracks **questions the handbook can test**. It describes an independent documentation project. For product releases, see the [upstream Codex repository](https://github.com/openai/codex/releases).
 
-The DeepSeek site brings quickstart, usage, and a concepts course together. Its GitHub README leads with an install command and a categorized index. Its ecosystem page makes sense for readers seeking a specific plugin. These are useful documentation patterns for different reader goals. [DeepSeek learning path](https://deepseekdocs.com/en/docs/getting-started/learning-path) · [DeepSeek README](https://github.com/0xsline/awesome-deepseek-harness) · [DeepSeek ecosystem](https://deepseekdocs.com/en/ecosystem)
+## What you can do now
 
-| What works in the reference | What we changed in Codex Internals |
-|---|---|
-| Quickstart and a deeper course have clear entry points. | The homepage and README now route readers to the first exercise, the source course, or the Research Lab. [Homepage](../) |
-| The course breaks the harness into mechanisms and gives readers a next step. | The sidebar groups chapters by turn internals and by saved state and delegation. The course links directly to every chapter’s checkpoint. [Concepts Course](../book/) |
-| The ecosystem and README organize resources by what readers need. | The Resources page maps a question to an official reference, upstream test, or paper. The Source Map starts from a behavior and links to the function and its evidence. [Resources](../resources/) · [Source Map](../source-map/) |
-
-The handbook’s emphasis is traceability. Follow a running example, locate a versioned implementation path, and read the assertion that supports it. Then use the Research Lab to decide what a controlled experiment could establish. [Research Lab](../research/)
+- [Use the CLI](../start/first-session/) to inspect a small dataset. [Repair a bug](../guides/prompt-to-patch/), then [check a structured answer](../guides/structured-output/) against the original data. The example files and checks also work offline.
+- [Change a tool result](../trace-lab/) and see how identity, duplicate results and exit status affect the check. Follow the same call through the [Rust implementation](../book/one-turn-one-tool-call/).
+- [Review a real code change](../guides/code-review/) in a disposable copy of the tool lab. Compare the proposed refactor with the written contract and the independent Python checker.
+- Read [eight source chapters](../book/) and work through the final investigation. Each chapter connects a reader question to an upstream assertion and a limit on the conclusion.
+- Run [six scripted CLI probes](../research/#run-the-pinned-cli-against-a-scripted-provider) and a [two-condition steering check](../research/#compare-an-active-turn-with-an-idle-thread). Recent additions include a rejected call followed by a repair, a schema with an incorrect answer, and a [shared timeline of network attempts and CLI notices](../book/model-requests-and-streaming/#measure-one-fallback-locally).
 
 ## Next pages
 
-The course now covers [approval decisions and hooks](../book/tool-failures-and-continuation/#trace-an-approval-decision), [interruption during approval](../book/steering-an-active-turn/#interrupt-a-turn-with-a-pending-approval), and [transport recovery](../book/model-requests-and-streaming/#count-transport-attempts-during-recovery). The next experiments would extend the evidence in three places.
+The [evidence review](../source-map/#what-the-evidence-leaves-open) records where the available checks stop. Each proposal below names an observation that would advance the corresponding chapter.
 
-1. **Record per-attempt recovery timing.** Capture connection attempts with timestamps and turn IDs, then reconcile the server record with the reconnect events a client receives. The existing test asserts totals across two turns.
-2. **Measure recall after automatic memory creation.** Start with a known fact in an eligible thread, record which artifacts the background pipeline produces, and score recall on a fresh task. The current CLI probe seeds the summary directly.
-3. **Follow a peer task in the live worker request.** Assert that one message item carries the sender, recipient, and task payload together. Compare the worker request’s parent turn ID with the initiating sibling’s turn ID. [Open checks](../source-map/#what-the-evidence-leaves-open)
+### Does an automatically created memory help a later task?
 
-For the next version update, audit at least one fixture each for tool outcomes, state, and delegation. Record the old and new commits and flag changed assertions.
+The [current probe](../book/session-history-and-memory/#design-a-control-for-cross-session-memory) supplies a summary. It checks that a setting changes the next request. To investigate automatic creation, give an eligible disposable thread a unique synthetic fact. Record whether a memory artifact was generated, whether the fact reached a fresh thread, and whether the answer used it.
+
+A useful result reports all three stages separately. Include a control with no prior fact, a fixed waiting period and the count of runs where generation never completed. Avoid using facts that can be guessed from the prompt.
+
+### Can a peer task be traced back to a single request?
+
+The [peer follow-up fixture](../book/subagent-handoffs/#route-a-v2-peer-follow-up) checks a worker request, a completion event and delivery to the root. Extend the inspection to require one message containing the task, sender and recipient together. Compare the parent turn ID directly with the requesting sibling’s turn ID.
+
+The result should include a negative case in which those strings occur in **different** items. Report the worker’s state and the exact case selected. A search over the entire request body can miss this distinction.
+
+### What did the user see during recovery?
+
+The [transport probe](../book/model-requests-and-streaming/#measure-one-fallback-locally) timestamps complete lines on stdout. A rendering client may delay or group those lines. Capture the first paint of a retry notice and the final message on the same clock, then compare the displayed sequence with the received events. Include an interrupted run that never receives a completed item.
+
+A useful report lists the client and build, observation points and timing uncertainty. Preserve the difference between receiving a complete line and displaying a message.
+
+## Updating the source snapshot
+
+Keep the old and proposed revisions side by side. Choose one tool outcome, one state transition and one delegation case. For each, locate the new implementation and assertion before updating any links.
+
+| What changed? | What to publish |
+|---|---|
+| Only the file moved | Record both revisions and the new line range. Check that setup, platform gates and assertions still match. |
+| An assertion changed | Show one input that distinguishes the old behavior from the new one. Update the lesson and negative case. |
+| A test disappeared or skipped | Mark the gap. Keep the earlier claim scoped to its old revision until a replacement check exists. |
+| A CLI probe disagrees | Preserve the command, version, fixture and observed difference. Investigate before changing the expected value. |
+
+Run the [source checker](../source-map/#check-the-source-revision) and the site tests after revising the references. The [guide comparison](../research/#verify-the-cli-guides) covers two releases for a few specific tasks. It cannot establish release-wide compatibility.
+
+## What we learned from DeepSeek Harness
+
+The community [DeepSeek Harness learning path](https://deepseekdocs.com/en/docs/getting-started/learning-path), [repository index](https://github.com/0xsline/awesome-deepseek-harness) and [ecosystem directory](https://deepseekdocs.com/en/ecosystem) inspired the separate routes for a first task, a longer course and a reference lookup. Here the same three-row dataset connects the practical guides, and the [Source Map](../source-map/) connects an implementation question to a versioned test. Codex-specific claims rely on the corresponding Codex sources.
 
 ## Prepare each page
 
-1. Pick one reader question and name what the reader should be able to check by the end.
-2. For guides, verify commands, prerequisites, and expected outcomes. For source walkthroughs, pin a commit and trace the claim to one relevant assertion.
-3. Distinguish source inspection, executed probes, and illustrative exercises. Link the exact evidence near the claim.
-4. Update the course, adjacent chapter links, and source map. Build the site and check its published links and reading path.
+1. Start with a reader question and a way to recognize a correct answer.
+2. Supply the smallest example that can expose the relevant mistake. Include a failing case and explain why it fails.
+3. Distinguish a reading of source code, an executed check and an illustrative exercise. State what the observation leaves open.
+4. Update the relevant learning path, source links and tests. Check the rendered page, navigation and examples on a narrow screen.
 
-Start with an issue or a focused change described in the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md). Use the [fixture index](../source-map/#run-the-upstream-fixtures) to reproduce a source check.
+Use the [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md) to propose a result, including a careful negative result or a correction.

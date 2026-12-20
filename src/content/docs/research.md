@@ -1,77 +1,165 @@
 ---
 title: Research Lab
-description: Turn a Codex implementation claim into a checkable trace and a controlled research pilot.
+description: Run six scripted CLI exercises and an App Server steering experiment, reproduce a source check and design a paired study.
 ---
 
-Each chapter links a mechanism to an observable result. Use the checks here to verify a claim, identify what remains open, and choose one variable to test.
+Start with the smallest observation that could prove you wrong. To check that a tool output reached the provider, capture the next request. To check that an agent used the right data, trace the file read and verify its answer against the data as well.
 
 ## Choose a check
 
-- [Answer a chapter checkpoint](../book/) to practice reading code and test assertions. A browser and the linked source are enough.
-- [Run the offline tool-result exercise](#practice-on-a-tool-result) to check a successful match and then change one field to make it fail. You need Python 3 and the three exercise files.
-- [Run a CLI probe against a scripted provider](#run-the-pinned-cli-against-a-scripted-provider) to check successful output, a validation error, or seeded memory in a provider request. You need Python 3, the pinned native CLI, and local loopback networking.
-- [Run a pinned upstream fixture](../source-map/#run-the-upstream-fixtures) to check the harness against a scripted provider. You need the pinned Codex checkout, its Rust toolchain, and local loopback networking.
+| Check | Requirements | What you can learn |
+|---|---|---|
+| [Interactive tool result](../trace-lab/) | Browser | Which changes break identity, uniqueness or output checks. |
+| [Offline checker](#practice-on-a-tool-result) | Python 3 | Whether two reduced records satisfy a specific contract. |
+| [Guide checks](#verify-the-cli-guides) | Python 3, Git, native CLI, handbook checkout | Which instructions, config and skill are found, and whether a local MCP tool responds. |
+| [Scripted provider](#run-the-pinned-cli-against-a-scripted-provider) | Python 3, native 0.172.0 CLI, loopback networking | What the real CLI sends and emits for controlled provider responses. |
+| [Steering comparison](#compare-an-active-turn-with-an-idle-thread) | Pinned native CLI, Python 3, handbook checkout, loopback | How the same client distinguishes an idle thread, a stale ID and an accepted correction. |
+| [Upstream tests](../source-map/#run-the-upstream-fixtures) | Pinned Codex source, Rust toolchain, fixture prerequisites | Whether a specific upstream assertion passes in your environment. |
+| [Paired pilot](#turn-a-chapter-question-into-a-pilot) | An explicit task set, model, settings and rubric | How measured behavior differs across two conditions. |
+
+The first five require no signed-in model session. The two projects have different roles. Run the Python examples in **awesome-codex**. Run Cargo commands in the upstream **openai/codex** checkout.
 
 ## Practice on a tool result
 
-In the upstream fixture, the model requests `exec_command`. Codex runs the command and sends the result to the model with the original `call_id`. This lab checks two reduced teaching examples based on that fixture. The request omits unrelated fields and uses an illustrative wall time. [Scripted call and assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L133)
+The [tool harness test](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L133) scripts an `exec_command` call and checks a provider request. Here we use two reduced teaching records. The request omits unrelated fields and has an illustrative wall time.
 
-1. Save the [provider event](/awesome-codex/labs/tool-call/01-provider-event.json), [next model request](/awesome-codex/labs/tool-call/02-next-model-request.json), and [checker](/awesome-codex/labs/tool-call/check.py) in the same directory.
-2. With Python 3 installed, run this from that directory. The checker should print `PASS: exec-command-tool-call matched exit code 0 and output 'tool harness'` and exit with status `0`.
+Save the [provider event](/awesome-codex/labs/tool-call/01-provider-event.json), [next model request](/awesome-codex/labs/tool-call/02-next-model-request.json) and [checker](/awesome-codex/labs/tool-call/check.py) together, or use `public/labs/tool-call/` in your clone. Read the program before running it.
 
 ```sh
 python3 check.py 01-provider-event.json 02-next-model-request.json
 ```
 
-3. Copy the next request to `wrong-call.json`. In that copy, change only the `call_id` of the `function_call_output` item to `other-call`. The checker should print that it found zero matching results and exit with a nonzero status.
+Expect `PASS: exec-command-tool-call matched exit code 0 and output 'tool harness'`. Next, change only the **output** ID in a copy. The code uses exclusive creation so an existing file is preserved.
 
 ```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+next_request = json.loads(Path("02-next-model-request.json").read_text())
+output, = [item for item in next_request["input"] if item["type"] == "function_call_output"]
+output["call_id"] = "other-call"
+with open("wrong-call.json", "x", encoding="utf-8") as f:
+    json.dump(next_request, f)
+PY
 python3 check.py 01-provider-event.json wrong-call.json
 ```
 
-This check runs offline and isolates call-to-result matching. To verify the runtime itself, use the [upstream fixture command and pass criteria](../source-map/#run-the-upstream-fixtures). That test executes the command through Codex and captures the actual second provider request.
+The checker should exit nonzero and report zero matches. If both examples pass, inspect which records the checker searches. Changing both sides to the same new ID would preserve their association. The [browser lab](../trace-lab/) lets you try more changes without editing files.
+
+## Verify the CLI guides
+
+From the handbook root, pass the path to a **native executable**. The probes use a minimal environment. A shell wrapper or npm launcher may require a Node executable outside its `PATH`. You can unpack the [0.172.0 release](https://github.com/openai/codex/releases/tag/rust-v0.172.0) separately without changing your main installation.
+
+```sh
+cli=/absolute/path/to/codex
+"$cli" --version
+python3 scripts/check-guides.py "$cli"
+```
+
+The [guide checker](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/scripts/check-guides.py) creates a disposable Git repository and a temporary Codex home. It reads the actual example blocks from the guides. It registers and calls the included [local server](/awesome-codex/labs/mcp/score-rules.py). It never submits a prompt to a model. The explicitly untrusted case can produce a diagnostic about disabled project configuration.
+
+| Observation | Expected result on both tested releases |
+|---|---|
+| [Prompt discovery](../guides/project-instructions/#inspect-a-nested-instruction) | Root only, root plus nested, root plus same-directory override, then no project markers when explicitly untrusted. |
+| [Configuration](../guides/configuration-and-skills/#set-and-inspect-a-project-default) | `low` in the untrusted project, `low` with an explicit override, `medium` in the trusted project without an override. |
+| Skill discovery | `skills/list` reports the enabled `score-report` skill at the repository path for both trust settings. |
+| [MCP verification](../guides/mcp-integration/#register-and-discover-the-tool) | Registration, discovery of `score_rule`, the expected text from a direct call and removal from the list. |
+
+These checks passed with native CLIs **0.172.0 and 0.179.0** on arm64 macOS using Python 3.9.6. This is a narrow comparison of these guide examples. The Rust course and provider checks remain pinned to 0.172.0.
 
 ## Run the pinned CLI against a scripted provider
 
-Download the native [Codex CLI 0.172.0 release](https://github.com/openai/codex/releases/tag/rust-v0.172.0) for your system. Save the [runner](/awesome-codex/labs/tool-call/run-with-codex.py) beside the [provider event](/awesome-codex/labs/tool-call/01-provider-event.json) and [checker](/awesome-codex/labs/tool-call/check.py). Run the checks with Python 3 and pass the path to the extracted executable.
+From the handbook root, keep `cli` set to the native 0.172.0 executable. The [runner](/awesome-codex/labs/tool-call/run-with-codex.py) rejects different versions, binds a server to `127.0.0.1` on a temporary port and gives Codex a fresh home. It selects a read-only shell sandbox and supplies no account credentials. Run a single line after setting the variables to isolate a case.
 
 ```sh
-python3 run-with-codex.py tool-call /path/to/codex
-python3 run-with-codex.py plan-error /path/to/codex
-python3 run-with-codex.py memory /path/to/codex
+cli=/absolute/path/to/codex
+runner=public/labs/tool-call/run-with-codex.py
+python3 "$runner" tool-call "$cli"
+python3 "$runner" plan-error "$cli"
+python3 "$runner" plan-repair "$cli"
+python3 "$runner" schema "$cli"
+python3 "$runner" memory "$cli"
+python3 "$runner" fallback "$cli"
 ```
 
-The runner starts a temporary provider on loopback and gives Codex a fresh home and a read-only shell sandbox. The tool probe scripts a fixed `echo tool harness` and checks one completed CLI turn, two HTTP requests, and a matching result in the second request. The plan-error probe enables the checklist tool, supplies JSON missing its required `plan` field, and looks up the parse error by call ID in request two. The memory probe runs two fresh sessions with the same seeded summary and prompt. It changes only `memories.use_memories` and checks for the marker in the developer input. The scripted provider needs no account or credentials.
+For a standalone download, put the [event](/awesome-codex/labs/tool-call/01-provider-event.json) and [checker](/awesome-codex/labs/tool-call/check.py) next to the runner. For `schema`, save [report.schema.json](/awesome-codex/labs/scores/report.schema.json) and [wrong-mean.json](/awesome-codex/labs/scores/wrong-mean.json) in a directory and pass its path with `--scores-dir`.
 
-All three probes passed with the native 0.172.0 release on arm64 macOS. The memory result was `marker present` with reads enabled and `marker absent` with reads disabled. The tool probe needs a host that allows Codex to start its read-only sandbox. In a nested runner that rejected the sandbox, Codex returned the sandbox error under the original call ID.
+| Case | What was observed with the pinned release |
+|---|---|
+| [tool-call](../book/one-turn-one-tool-call/#what-the-test-checks) | Two requests and one turn. The first declares `exec_command`. The second carries a matching output, exit 0 and the expected text. |
+| [plan-error](../book/tool-failures-and-continuation/#trace-the-rejected-call) | With `update_plan` enabled, a missing `plan` leads to a parse error in request two. No checklist start appears in CLI events. |
+| [plan-repair](../book/tool-failures-and-continuation/#follow-a-scripted-repair) | The provider supplies a valid replacement under a new ID. A checklist starts once. Request three carries `Plan updated` for the second call. |
+| [schema](../guides/structured-output/#what-the-implementation-checks) | The request’s `text.format` contains the supplied schema and `-o` saves the scripted answer. The independent checker rejects its mean of `0.40`. |
+| [memory](../book/session-history-and-memory/#design-a-control-for-cross-session-memory) | Two fresh sessions have the same seeded v1 summary. Its marker appears in developer input only when `use_memories` is true. |
+| [fallback](../book/model-requests-and-streaming/#measure-one-fallback-locally) | Four WebSocket upgrade attempts arrive before the successful HTTP POST. A single CLI reconnect notice appeared in each of three release runs. |
+
+**Environment.** These outcomes were observed on arm64 macOS with native Codex CLI 0.172.0 and Python 3.9.6. A host that prevented nested sandbox creation returned a sandbox error under the right call ID in `tool-call`. On a host that allowed the CLI’s read-only sandbox, the fixed command succeeded. Report that distinction if your environment blocks the command.
+
+The scripted provider decides every reply, including the repaired call. The runs check what the harness does with those inputs. They supply no estimate of how often a model would repair a mistake by itself.
+
+## Compare an active turn with an idle thread
+
+The [steering checker](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/scripts/check-steering.py) uses the same pinned executable through App Server. Run it from the handbook root. It reads the published `turn/steer` JSON example, substitutes the current thread and turn IDs, and uses a local provider with fixed text responses. Each condition has its own temporary home.
+
+```sh
+python3 -B scripts/check-steering.py "$cli"
+```
+
+Look for these **observed** differences. The output shows only the task and correction texts, omitting unrelated request context.
+
+```text
+PASS: control, idle and stale rejected, correction events=0, provider requests=1, one completed turn
+  Request 1: Use scores-v1.csv for this report.
+PASS: with correction, idle and stale rejected, correction events=1, provider requests=2, one completed turn
+  Request 1: Use scores-v1.csv for this report.
+  Request 2: Use scores-v1.csv for this report. | Use scores-v2.csv for this report.
+```
+
+In both conditions, the runtime rejects a message on an idle thread and one with the wrong active turn ID. Only the second condition submits the valid correction. See [the timing and notification checks](../book/steering-an-active-turn/#hold-a-response-open).
 
 ## Turn a chapter question into a pilot
 
-1. **State the claim.** Name the observed behavior and its boundary. For example, “at least one provider request in the parent’s follow-up turn includes the child’s completion notification.”
-2. **Name the evidence.** Record the CLI version, commit, fixture or command, inputs, and observed result. For source inspection, cite the assertion and state what it measures. For an executed check, record its environment and any skipped cases.
-3. **Change one variable.** Keep the baseline, task, and metric fixed. Define what result would count against your hypothesis before collecting runs.
-4. **Record the result and its scope.** Log failures and ambiguous cases as well as successes. Use the result to decide whether to revise the hypothesis or expand the evaluation.
+**Question.** Does naming the missing field help a model repair a malformed call on the next attempt?
 
-| Mechanism | Example comparison | Outcome to record |
+1. **Define the unit.** Each paired task starts with the same invalid call. Give one condition a generic rejection and the other an error naming the missing field. Both receive the same tool definition.
+2. **Hold the rest fixed.** Use fresh sessions, the same task, model version, settings, tool catalog and time budget. Counterbalance which condition goes first. Record retries and any excluded runs.
+3. **Score before looking at the aggregate.** Count success only when the next action calls the intended tool with valid arguments. A clarification or stop is a separate category and counts as zero for this metric. Record delivery failures separately. A task that genuinely lacks user information may need a different rubric.
+4. **State a falsifier.** Equal or lower success in the field-specific condition goes against the predicted direction for this sample. A higher rate alone cannot establish that the difference generalizes.
+
+### Work a paired example
+
+These six pairs are **invented for arithmetic practice**. They are not results from a Codex model.
+
+| Outcome on the same task | Pairs |
+|---|---|
+| Both attempts succeeded | 2 |
+| Only the generic condition succeeded | 1 |
+| Only the field-specific condition succeeded | 2 |
+| Neither succeeded | 1 |
+
+The generic condition succeeds on `(2 + 1) / 6 = 50%`. The field-specific condition succeeds on `(2 + 2) / 6 ≈ 66.7%`. The paired difference is `(2 − 1) / 6 ≈ 16.7` percentage points. Only three tasks distinguish the conditions. One changed outcome could erase the lead. Keep the per-task results and investigate the reversals before expanding the pilot.
+
+### Adapt the design
+
+| Mechanism | Change one thing | Score separately |
 |---|---|---|
-| [Tool failure](../book/tool-failures-and-continuation/#research-question) | Generic rejection vs. the same rejection naming the missing field | First follow-up call has valid arguments. |
-| [Compaction](../book/context-compaction-and-resume/#research-question) | Summary only vs. the same summary plus a structured version field | The next action uses the correct file version. |
-| [Subagent handoff](../book/subagent-handoffs/#research-question) | Prose vs. structured handoff carrying the same evidence | Parent cites the evidence and uses the correct version. |
+| [Compaction](../book/context-compaction-and-resume/#research-question) | Add a structured version field to a fixed summary. | Whether v2 reached input and whether the agent read v2. |
+| [Steering](../book/steering-an-active-turn/#research-question) | Deliver a correction before or after the first read begins. | Admission, provider delivery and the next action. |
+| [Delegation](../book/subagent-handoffs/#research-question) | Keep the same facts but change prose into a structured handoff. | Whether the parent uses the right version and cites the evidence. |
 
 ## Record a run
 
-Use this checklist with your own inputs and expected outcome.
+Use a row for each task and condition. Keep identifiers consistent across paired runs. Record failed checks and skipped runs as explicitly as successes. Share only redacted or synthetic excerpts.
 
 ```text
-Question and falsifying result:
-Codex version, commit, model and mode:
-Evidence source and command:
-Inputs, baseline, and one change:
-Expected outcome:
-Observed outcome and deviations:
-What this run supports:
+Task ID and condition
+Question and falsifying result
+Codex release, source commit, model, settings, platform
+Command, inputs and baseline
+Evidence location and expected observation
+Actual observation and deviations
+Score, exclusion reason if any, and limits of the conclusion
 ```
 
-For reproducible harness behavior, start with the fixed provider fixture. To study model behavior, keep the harness and prompts fixed across conditions and record the model, settings, and number of trials.
-
-Continue with [Resources](../resources/#research-reading) for research vocabulary and related work, or [Contributing](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md) to submit a source trace or a reproducible result.
+See [Resources](../resources/#research-reading) for research context. The [contribution guide](https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md) describes what to include with a new result.

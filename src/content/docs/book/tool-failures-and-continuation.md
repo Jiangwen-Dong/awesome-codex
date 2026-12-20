@@ -5,7 +5,7 @@ description: Follow a malformed checklist call from validation to the next model
 
 [One Turn, One Tool Call](../one-turn-one-tool-call/) traces a successful command. This chapter follows a narrower failure case. The mock model calls `update_plan` with a valid JSON object that omits its required `plan` field. Codex can report that validation error and make another model request within the same turn. [Argument type](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/protocol/src/plan_tool.rs#L17-L29) · [Fixture call](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L230-L261)
 
-**Evidence.** Source and upstream integration fixture inspected for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The fixture scripts the model’s response to the failure. A separate pinned CLI run reproduced the parse error under the original call ID in request two. [Run the plan-error probe](../../research/#run-the-pinned-cli-against-a-scripted-provider)
+**Evidence.** The Rust walkthrough follows the handler and a scripted integration test in [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). The fixture scripts the model’s response to the failure. The pinned CLI reproduced the error in request two. A second probe [followed a repair](#follow-a-scripted-repair) into request three. [Run the plan-error probe](../../research/#run-the-pinned-cli-against-a-scripted-provider)
 
 ## Enable the fixture’s checklist tool
 
@@ -37,6 +37,28 @@ The second request contains an item shaped like this. The full error text includ
 The test waits for `TurnComplete`, asserts that no `PlanUpdate` event occurred, then inspects the second provider request. The lookup checks the original call ID. The test requires the parse-error text and also checks that a success flag is false if the captured representation supplies one. Its second model response is scripted to complete the turn. [Output lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L36-L47) · [Event and request assertions](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L292-L319)
 
 A process exit after execution is a different failure stage. The direct runtime also has a fatal branch that returns a `CodexErr::Fatal` from the tool future. Cancellation can produce an aborted tool result. The trace above establishes continuation for this validation error. [Fatal branch](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/parallel.rs#L176-L186) · [Aborted results](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/tools/parallel.rs#L528-L547)
+
+## Follow a scripted repair
+
+How would you know the next attempt actually repaired the problem? Compare the malformed argument object with a second, valid one.
+
+```json
+{"explanation": "Missing plan data"}
+```
+
+```json
+{"plan": [{"step": "Inspect scores", "status": "in_progress"}]}
+```
+
+The handbook’s [plan-repair probe](../../research/#run-the-pinned-cli-against-a-scripted-provider) supplied both calls to CLI 0.172.0 on arm64 macOS. Each attempt has its own ID. All three HTTP requests belong to one CLI turn.
+
+<ol class="exchange not-content" aria-label="Three requests in the plan repair example">
+  <li><span>Request 1</span><div><strong>Tool offered</strong>The catalog contains <code>update_plan</code>. The provider returns a call with no <code>plan</code>.</div></li>
+  <li><span>Request 2</span><div><strong>Error delivered</strong>The output for <code>plan-tool-invalid</code> reports a parse error. The provider supplies the corrected call.</div></li>
+  <li><span>Request 3</span><div><strong>Repair accepted</strong>The output for <code>plan-repaired</code> reads <code>Plan updated</code>. The scripted provider finishes the turn.</div></li>
+</ol>
+
+The CLI stream also contained one `todo_list` start with the expected incomplete task. The [CLI mapper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L572-L595) emits a start for a new list and updates an existing list. The [separate upstream success fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L204-L225) checks the core `PlanUpdate` event, its two steps and the matching tool output. Neither case measures how often a model **chooses** a valid retry after reading an error.
 
 ## Locate the failure
 
@@ -73,7 +95,16 @@ Do field-specific validation errors help a model recover within one attempt? Scr
 1. Which event would indicate that the checklist update took effect?
 2. Which item lets the model associate the validation error with its rejected call?
 3. If a provider request carries a hook’s rejection, what evidence would tell you the command actually ran?
+4. Why does the repaired attempt need a different call ID?
 
-**Answers.** `PlanUpdate` indicates an accepted checklist update. The `function_call_output` ties the error to the call through `call_id`. In the post-hook fixture, the hook input contains the command’s actual stdout. In the pre-hook fixture, the test checks for the absence of the command’s expected side effect.
+<details>
+<summary>Compare your answers</summary>
+
+1. The core `PlanUpdate` event identifies an accepted change. The CLI exposes a checklist item through its own event mapper.
+2. A `function_call_output` carrying the rejected call’s ID associates the error with that attempt.
+3. The post-hook input includes actual stdout. For the pre-hook, the fixture checks that the expected filesystem effect is absent.
+4. The new ID lets the reader associate the failure and the subsequent success with distinct invocations, even though they use the same tool in the same turn.
+
+</details>
 
 Continue with [Steering an Active Turn](../steering-an-active-turn/) to see how a client adds user input during an active turn.

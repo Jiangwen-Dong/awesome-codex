@@ -1,0 +1,37 @@
+---
+title: Tool Call Lab
+description: Change one field in a simulated Codex request to see when a tool result matches its call, and when a match still fails.
+---
+
+import TraceLab from '../../components/TraceLab.astro';
+
+Can a tool return the right words and still fail? Keep the proposed command fixed. Change one field below and predict which test will fail before you look at the result.
+
+<TraceLab />
+
+## Try three changes
+
+1. Set **Result call ID** to `other-call`. Open the JSON. The original ID still appears in a `function_call`. Why is the match count zero?
+2. Reset. Change only the **exit code** to `1`. What can you conclude about delivery? What can you conclude about success?
+3. Reset. Change the **output line** to `wrong file`, then select **two identical copies**. Which problem does the checker report first?
+
+<details>
+<summary>Compare your predictions</summary>
+
+The lookup filters by both item type and ID. The call describes the action. Only a `function_call_output` supplies an observation. In the second case the observation arrived under the right ID with a failing status. In the last case the checker rejects the ambiguous pair before checking either copy. Switch back to **One** to reveal the text mismatch.
+
+</details>
+
+## Read the two sides of the exchange
+
+The first box shows a completed [provider event](/awesome-codex/labs/tool-call/01-provider-event.json). The model has proposed a command. The second represents the [next request](/awesome-codex/labs/tool-call/02-next-model-request.json), after the harness has had a chance to run it. The command’s exit code appears inside the output **string** in this example. An [exec JSONL command item](../start/first-session/#inspect-the-turn) uses a separate `exit_code` field.
+
+This simulator runs in your browser on two reduced teaching files. It changes only the result items. It sends no prompt, runs no command and makes no claim that `echo` could actually produce each combination. The wall time is illustrative.
+
+## Compare the tests
+
+The handbook checker requires one matching output, a zero exit code and the expected output line. The [upstream fixture](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L126-L133) also checks the shape of the command transcript, including a wall-time line. Its [lookup helper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/common/responses.rs#L359-L386) uses `find` to return the first match. Requiring exactly one match is an extra teaching rule here.
+
+For a different test, consider a command that checks whether any files match a pattern. Some programs use a nonzero status for “no matches”. Choose the success condition for the command you actually asked to run.
+
+Use the same duplicate case to [review a proposed change to this lab](../guides/code-review/). You can also try the [offline Python exercise](../research/#practice-on-a-tool-result), [run the pinned CLI](../research/#run-the-pinned-cli-against-a-scripted-provider), or [trace the Rust handler](../book/one-turn-one-tool-call/#follow-the-implementation).

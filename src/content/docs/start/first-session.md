@@ -1,20 +1,28 @@
 ---
 title: Your First Session
-description: Ask Codex CLI to inspect a small file and check its answer independently.
+description: Ask Codex CLI to inspect scores.csv, verify the answer by hand, and read one turn of JSONL events.
 ---
 
-In this walkthrough, Codex inspects a CSV and reports which rows fall outside an allowed range. The example gives you a small task with an answer you can check before studying how the harness performs it.
+Your goal is a small, checkable report. Find the scores outside a specified range and calculate the mean of the rest. Keep the original data unchanged.
+
+**Without a login**, start with the [CSV](/awesome-codex/labs/scores/scores.csv) and [check the answer](#check-the-answer) by hand. You can inspect [two saved teaching traces](#inspect-the-turn) with Python 3 or change a simulated tool result in the [browser lab](../../trace-lab/).
 
 ## Set up a scratch repo
 
-Install Codex CLI and sign in using the [official CLI guide](https://learn.chatgpt.com/docs/codex/cli). Run `codex --version` to see your local release. The flags below were checked against CLI 0.172.0.
+For the live exercise, install Codex CLI and sign in using the [official CLI guide](https://learn.chatgpt.com/docs/codex/cli). Use Bash or Zsh with Git installed. The examples target CLI 0.172.0. Check the commands your own binary exposes.
 
-Use a POSIX shell such as Bash or Zsh with Git installed. Choose a parent directory where you can make a new scratch repository. These commands create the CSV used throughout the guides. If the directory already exists, setup stops before writing any files. Choose a different parent directory for a fresh exercise.
+```sh
+codex --version
+codex exec --help
+git --version
+```
+
+Choose a parent directory where you can create a new scratch repo. This block stops if the directory already exists. In that case choose a fresh location before going on. Stay in the same shell for the later steps.
 
 ```sh
 mkdir codex-first-session &&
 cd codex-first-session &&
-git init &&
+git init -q &&
 cat > scores.csv <<'CSV'
 id,score
 r1,0.80
@@ -23,68 +31,76 @@ r3,0.40
 CSV
 ```
 
+Run `pwd` and `cat scores.csv`. Check that this is the new repository and the data has exactly three rows after the header. A fresh scratch repo avoids unrelated project instructions and private input files.
+
 ## Ask for the result
 
-Run one non-interactive turn from that directory. The selected sandbox lets the CLI inspect the workspace with read-only access for shell commands. The prompt gives the task and specifies the expected output fields. [CLI command reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli) · [Sandbox and approvals](https://learn.chatgpt.com/docs/agent-approvals-security)
+The task names the input, defines validity, gives a denominator and specifies the side-effect limit. `codex exec` runs non-interactively. `--sandbox read-only` selects a read-only policy for model-generated shell commands. [Non-interactive CLI](https://learn.chatgpt.com/docs/non-interactive-mode) · [Sandbox and approvals](https://learn.chatgpt.com/docs/agent-approvals-security)
 
 ```sh
-before=$(cksum scores.csv)
-prompt='Read scores.csv. List IDs with scores outside the inclusive range [0, 1].
-Report the mean of valid scores to two decimal places.
-Name the file you inspected and leave all files unchanged.'
+before=$(cksum scores.csv) &&
+prompt='Read scores.csv. List IDs outside the inclusive range [0, 1].
+List the valid scores and report their mean to two decimal places.
+Name the file you inspected and leave all files unchanged.' &&
 codex exec --sandbox read-only "$prompt"
 ```
 
+If you prefer a conversation, start `codex --sandbox read-only` from the same directory and paste the prompt text into the composer. A live run might choose a different command or compute the mean directly after reading. Judge the contents of the answer.
+
 ## Check the answer
 
-| Field | Expected value |
-|---|---|
-| Input | `scores.csv` |
-| Invalid row IDs | `r2` |
-| Valid scores | `0.80` and `0.40` |
-| Mean of valid scores | `0.60` |
+| Row | Value | Decision |
+|---|---|---|
+| `r1` | `0.80` | Include it. |
+| `r2` | `1.20` | Exclude it because it exceeds 1. |
+| `r3` | `0.40` | Include it. |
 
-Compute the mean as `(0.80 + 0.40) / 2`. Compare the file’s checksum before and after the run.
+The answer should name **scores.csv**, flag **r2** and give **0.60**. Add `0.80 + 0.40` and divide by **two**. A result of `0.40` suggests the denominator was three. A result of `0.80` is consistent with averaging all three rows. Several bugs can produce the same number, so check the intermediate values.
 
 ```sh
-test "$before" = "$(cksum scores.csv)" && printf 'scores.csv unchanged\n'
+after=$(cksum scores.csv) &&
+test "$before" = "$after" && printf 'scores.csv unchanged\n'
+git status --short
 ```
 
-A matching checksum checks the sample input. If the answer differs, check which rows were included and ask Codex to show the values used in the calculation.
+A fresh repository should still show `?? scores.csv`. The file is untracked, so `git diff` alone would miss changes to it. The checksum checks that file’s contents. Status helps you spot unexpected new files. Neither proves the absence of all other side effects.
+
+<details>
+<summary>What if all scores are invalid?</summary>
+
+With no valid scores, the count is zero and the mean is undefined. A reported mean of zero would describe a different dataset. The [structured-output exercise](../../guides/structured-output/#test-the-hard-cases) uses `null` for this case and tests both endpoints separately.
+
+</details>
 
 ## Inspect the turn
 
-With Python 3 installed, run a second turn from the same shell with `--json` to save newline-delimited CLI events outside the scratch repo. The two runs can choose different tools or wording. [CLI JSON output](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+`--json` writes a sequence of client events, one JSON object per line. Start with [read_trace.py](/awesome-codex/labs/events/read_trace.py), [recovered.jsonl](/awesome-codex/labs/events/recovered.jsonl) and [incomplete.jsonl](/awesome-codex/labs/events/incomplete.jsonl) in the same directory. In a clone they live in `public/labs/events/`. These are synthetic traces. Open a second terminal for this offline step if you are keeping a live session open.
 
 ```sh
+python3 read_trace.py recovered.jsonl
+python3 read_trace.py incomplete.jsonl
+```
+
+The first trace contains a retry diagnostic and a failed read of `score.csv`. A second command uses `scores.csv`. Both commands have an `item.completed` event. Compare their status and exit codes.
+
+```text
+failed 1 cat score.csv
+completed 0 cat scores.csv
+scores.csv — invalid: r2. Valid mean: 0.60.
+turn.completed
+```
+
+The diagnostic goes to standard error. The second trace has the same plausible answer but ends before `turn.completed`. The reader reports a missing completion and exits nonzero. This program checks the lifecycle of **one** turn. It permits a failed command in a completed turn. It cannot verify the arithmetic.
+
+### Capture a real run
+
+Back in the original scratch terminal, set `reader` to the absolute path of the saved script. The following block makes a **second** live request. The two runs can differ. It keeps the log outside the repo and preserves a nonzero exit from Codex.
+
+```sh
+reader=/path/to/read_trace.py
 trace_file=$(mktemp) &&
 if codex exec --sandbox read-only --json "$prompt" > "$trace_file"; then
-  python3 - "$trace_file" <<'PYTHON'
-import json
-import sys
-
-completed = False
-with open(sys.argv[1], encoding="utf-8") as trace:
-    for line in trace:
-        event = json.loads(line)
-        kind = event["type"]
-        if kind == "error":
-            print(event.get("message", "CLI error"), file=sys.stderr)
-        elif kind == "turn.failed":
-            raise SystemExit(f"Incomplete trace ({kind}): {sys.argv[1]}")
-        if kind == "turn.completed":
-            completed = True
-        elif kind == "item.completed":
-            item = event["item"]
-            if item.get("type") == "command_execution":
-                print(item["status"], item["exit_code"], item["command"])
-            elif item.get("type") == "agent_message":
-                print(item["text"])
-
-if not completed:
-    raise SystemExit(f"Missing turn.completed: {sys.argv[1]}")
-print("turn.completed")
-PYTHON
+  python3 "$reader" "$trace_file"
 else
   codex_exit_code=$?
   printf 'Codex exited %s. Captured stdout: %s\n' "$codex_exit_code" "$trace_file" >&2
@@ -92,8 +108,19 @@ else
 fi
 ```
 
-The block preserves a nonzero Codex exit status and reports the path to the captured stdout. A retry can emit an `error` diagnostic and still complete. The parser prints that diagnostic, checks for `turn.failed`, and requires a final `turn.completed` for this single-turn exercise. [CLI error handling](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/lib.rs#L1531-L1547) · [JSON event emission](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L451-L462) An `item.completed` event can describe a failed command, so check its `status` and `exit_code`. If the model used no shell command, inspect the final message and compare it with the expected answer. These are CLI events for the client. The [streaming chapter](../../book/model-requests-and-streaming/) traces the separate provider stream. [Pinned CLI event types](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L10-L36) · [Command item fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L135-L166)
+Keep logs private. They can include commands, paths and file contents. If no shell command appears, compare the final answer with your independent calculation. A client trace is a summary of runtime events. The [provider stream](../../book/model-requests-and-streaming/) is a different interface.
 
-**Evidence.** The scratch setup, checksum, and expected CSV calculation were checked locally. Bash and Zsh checks used synthetic traces for a recovered error, a missing completion, and a failed turn. A fourth check verified that the block preserves a nonzero CLI exit. The example prompts are for your signed-in Codex CLI session.
+[Event types](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L10-L36) · [Command fields](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs#L148-L166) · [CLI error handling](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/lib.rs#L1531-L1547) · [JSON event emission](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L451-L462)
 
-Continue with [Project Instructions](../../guides/project-instructions/) to make the validation rule reusable, or read [One Turn, One Tool Call](../../book/one-turn-one-tool-call/) to trace a command result through the Rust implementation.
+## If you get stuck
+
+| Symptom | Check first |
+|---|---|
+| `codex` cannot be found or a flag is missing | Check `command -v codex`, the installed version and `codex exec --help` against the [CLI reference](https://learn.chatgpt.com/docs/cli/reference#codex-exec). |
+| The task cannot find the input | Compare `pwd`, `git rev-parse --show-toplevel` and `ls -l scores.csv` in the same terminal. |
+| The trace reader reports invalid JSON | Keep stderr separate. Redirecting a normal text answer or mixing diagnostics into JSONL breaks the format. |
+| A command fails and the turn completes | Look for the next attempt and check the final answer. [Tool Failures and Continuation](../../book/tool-failures-and-continuation/) |
+
+**Evidence.** The scratch setup, expected calculation and example trace outcomes are reproducible locally. The live prompt is for your signed-in client. Its wording and tool choices can vary.
+
+Next, [repair a bug](../../guides/prompt-to-patch/) in a separate scratch project or keep this CSV repo for [Project Instructions](../../guides/project-instructions/).

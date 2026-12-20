@@ -1,0 +1,129 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { chapters, chapterNumber } from '../data/course.mjs';
+
+const base = Astro.locals.starlightRoute.siteTitleHref;
+const paths = [
+  {
+    title: 'Use the CLI',
+    text: 'Check a three-row CSV, fix a small bug, then review the patch and run the tests.',
+    href: 'start/',
+    icon: 'M5 5.5h22v20H5z M5 11h22 M9 8.3h.3m2.7 0h.3 M10 15l3 3-3 3m6 0h5',
+  },
+  {
+    title: 'Read the source',
+    text: 'Trace a turn from the first prompt to tool results, saved history, and subagent handoffs.',
+    href: 'architecture/',
+    icon: 'm3 10 13-7 13 7-13 7z M3 16l13 7 13-7 M3 22l13 7 13-7',
+  },
+  {
+    title: 'Test a tool call',
+    text: 'Change a call ID or exit code and predict what breaks. Try it in your browser without signing in.',
+    href: 'trace-lab/',
+    icon: 'M11 4h10 M13 4v9L5.5 25a2 2 0 0 0 2 3h17a2 2 0 0 0 2-3L19 13V4 M10 18h12 M14 23h.3m4-2h.3',
+  },
+];
+---
+<div class="paths not-content">
+  <section aria-labelledby="paths">
+    <div class="section-heading">
+      <h2 id="paths">Choose a path</h2>
+      <a href={base + 'source-map/'} class="snapshot">CLI 0.172.0 source map <Icon name="right-arrow" /></a>
+    </div>
+    <div class="choices">
+      {paths.map(({ title, text, href, icon }) => (
+        <a class="path" href={base + href}>
+          <div class="art">
+            <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+              <path d={icon} stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <Icon name="right-arrow" size="1.35rem" />
+          </div>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="chapters">
+    <div class="section-heading">
+      <h2 id="chapters">Inside the harness</h2>
+      <a href={base + 'book/'}>Course overview <Icon name="right-arrow" /></a>
+    </div>
+    <ol class="course">
+      {chapters.map(({ label, slug, question }, i) => (
+        <li>
+          <a href={base + slug + '/'}>
+            <span class="chapter-num">{chapterNumber(i)}</span>
+            <div><h3>{label}</h3><p>{question}</p></div>
+            <Icon name="right-arrow" size="1.1rem" />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="more" aria-label="Handbook reference">
+    <div>
+      <h2>Check the evidence</h2>
+      <p>Each walkthrough links to the exact code and test behind a claim. The lab shows which conclusions you can draw from a scripted run.</p>
+    </div>
+    <div class="refs">
+      <a href={base + 'research/'}>Research Lab <Icon name="right-arrow" /></a>
+      <a href={base + 'glossary/'}>Glossary <Icon name="right-arrow" /></a>
+      <a href={base + 'resources/'}>Resources <Icon name="right-arrow" /></a>
+      <a href={base + 'roadmap/'}>Roadmap <Icon name="right-arrow" /></a>
+    </div>
+  </section>
+  <p class="about">Awesome Codex is an independent, community-maintained handbook about the <a href="https://github.com/openai/codex">public Codex CLI</a>. <a href="https://github.com/Jiangwen-Dong/awesome-codex/blob/main/CONTRIBUTING.md">Contribute a walkthrough</a>.</p>
+</div>
+<style>
+  .paths { color: var(--sl-color-gray-2); }
+  .paths > section { border-top: 1px solid var(--rule); padding-block: 2.35rem 3.4rem; }
+  .section-heading, .art, a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .section-heading { flex-wrap: wrap; margin-bottom: 1.45rem; }
+  h2 { font: 535 clamp(2rem, 3.2vw, 2.7rem)/1.1 var(--display); letter-spacing: -.04em; color: var(--sl-color-white); }
+  a { color: var(--sl-color-text-accent); font-weight: 600; font-size: .95rem; text-decoration: none; }
+  .snapshot { font: .8rem/1.6 var(--__sl-font-mono); }
+  .section-heading a:hover, .refs a:hover, .about a { text-decoration: underline; }
+  .choices { display: grid; gap: 1rem; }
+  .path {
+    display: block;
+    padding: 1.4rem 1.5rem 1.5rem;
+    border: 1px solid var(--rule);
+    border-radius: .85rem;
+    background: var(--paper);
+  }
+  .path:hover { border-color: var(--sl-color-accent); box-shadow: 0 3px 0 var(--rule); }
+  .path:nth-child(2) { color: var(--blue); }
+  .path:nth-child(3) { color: var(--rust); }
+  .art { margin-bottom: 1.35rem; }
+  h3 { color: var(--sl-color-white); font-size: 1.35rem; font-weight: 650; letter-spacing: -.035em; line-height: 1.32; }
+  p { font-size: 1rem; font-weight: 400; line-height: 1.55; margin-top: .5rem; color: var(--sl-color-gray-2); }
+  .course { display: grid; list-style: none; padding: 0; gap: 0 3rem; }
+  .course li { border-top: 1px solid var(--rule); }
+  .course a { justify-content: start; gap: 1.1rem; padding-block: 1.1rem; }
+  .course a :global(svg) { margin-left: auto; flex-shrink: 0; }
+  .course a:hover h3 { color: var(--sl-color-text-accent); text-decoration: underline; }
+  .course h3 { font-size: 1.09rem; letter-spacing: -.02em; }
+  .course p { font-size: .93rem; margin-top: .15rem; }
+  .chapter-num { flex: none; white-space: nowrap; font: .88rem/1.5 var(--__sl-font-mono); }
+  .paths > .more { display: grid; gap: 1.5rem; background: var(--tint); border: 0; border-radius: .9rem; padding: clamp(1.3rem, 4vw, 2.5rem); }
+  .more p { max-width: 52ch; }
+  .refs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem; }
+  .refs a { border-bottom: 1px solid var(--rule-strong); padding-block: .65rem; }
+  .about { margin-top: 1.5rem; font-size: .9rem; }
+  .about a { display: inline; font-size: inherit; font-weight: 500; }
+  @media (min-width: 45rem) {
+    .choices { grid-template-columns: repeat(3, 1fr); }
+    .course { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
+    .more { grid-template-columns: 1.25fr 1fr; }
+  }
+  @media (max-width: 45rem) {
+    .paths > section { padding-block: 1.75rem 2.3rem; }
+    .path { padding: 1.1rem; }
+    .art { margin-bottom: .75rem; }
+  }
+  @media (max-width: 28rem) { .refs { grid-template-columns: 1fr; } }
+</style>

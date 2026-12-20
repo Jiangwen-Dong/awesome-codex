@@ -1,45 +1,11 @@
 ---
 title: Codex Internals
-description: Learn the public Codex harness through runnable examples, pinned Rust source, and upstream test assertions.
+description: Learn how Codex CLI works with practical guides, an interactive tool trace, and eight chapters grounded in Rust source and tests.
 template: splash
 hero:
-  tagline: Run a task with Codex. Then follow how the harness builds model requests, runs tools, and carries results into the next decision.
+  tagline: Learn how a coding agent works. Give Codex a task, follow a tool call through the Rust source, and check the result yourself.
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import LearningPaths from '../../components/LearningPaths.astro';
 
-## Choose a reading path
-
-<CardGrid>
-  <LinkCard
-    title="Use Codex"
-    href="./start/"
-    description="Start with a small CSV task. Reuse it to learn project instructions, permissions, skills, and MCP."
-  />
-  <LinkCard
-    title="Read the implementation"
-    href="./architecture/"
-    description="Follow a turn through the model client, tool runtime, and context manager."
-  />
-  <LinkCard
-    title="Verify and experiment"
-    href="./research/"
-    description="Read an upstream assertion, choose a measurable outcome, and turn a chapter question into a small pilot."
-  />
-</CardGrid>
-
-## Explore by module
-
-| Module | Start with | What you’ll trace |
-|---|---|---|
-| Model and prompt | [Prompt Construction](./book/prompt-construction-and-tool-declarations/) · [Response Streaming](./book/model-requests-and-streaming/) | Request fields, tool schemas, and streamed event identity. |
-| Tools and policy | [Tools and Approvals](./guides/tools-and-approvals/) · [Tool Failures](./book/tool-failures-and-continuation/) | Execution, argument validation, approval replies, and hook outcomes. |
-| Turn control | [Steering an Active Turn](./book/steering-an-active-turn/) | How steering reaches a later request and interruption resolves a pending approval. |
-| Context, history, and memory | [Compaction and Resume](./book/context-compaction-and-resume/) · [Session History and Memory](./book/session-history-and-memory/) | What survives a checkpoint, what resume restores, and how local memory contributes to a new thread. |
-| Workflow and extensions | [Subagent Handoffs](./book/subagent-handoffs/) · [Configuration and Skills](./guides/configuration-and-skills/) · [MCP Integration](./guides/mcp-integration/) | Child results, reusable instructions, and external tools. |
-
-## Check the evidence
-
-Read the assertion next to the claim it supports. The [Source Map](./source-map/) points to the exact revision and gives commands for the upstream fixtures. The CLI guides record which examples were checked on the installed client.
-
-[Codex Internals](https://github.com/Jiangwen-Dong/awesome-codex) is an independent handbook for the public Codex implementation.
+<LearningPaths />

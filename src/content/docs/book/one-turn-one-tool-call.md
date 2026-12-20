@@ -5,7 +5,7 @@ description: Trace one Codex tool call from the mock model's request to the resu
 
 How does a model’s proposed action become an observation the model can use? This chapter follows one integration test in the public Rust source for [Codex CLI 0.172.0](https://github.com/openai/codex/tree/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs). Read the [architecture overview](../../architecture/) for the surrounding components.
 
-**Evidence.** Source and upstream test inspected. A separate 0.172.0 CLI probe ran the same teaching command against a local scripted provider and checked result delivery in the second request. [Run the CLI probe](../../research/#run-the-pinned-cli-against-a-scripted-provider)
+**Evidence.** This walkthrough follows the Rust implementation and its upstream test. A separate 0.172.0 CLI probe ran the teaching command against a local scripted provider and checked result delivery in the second request. [Run the CLI probe](../../research/#run-the-pinned-cli-against-a-scripted-provider)
 
 ## One turn contains two model requests
 
@@ -22,6 +22,29 @@ User input
   ← final assistant message
   → TurnComplete
 ```
+
+## Read the two records side by side
+
+The provider event travels **into** the harness. The next request travels **out**. These excerpts omit unrelated fields. The first `arguments` value is JSON encoded inside a string. The second `output` value is a human-readable transcript.
+
+```json
+{
+  "type": "function_call",
+  "name": "exec_command",
+  "call_id": "exec-command-tool-call",
+  "arguments": "{\"cmd\":\"echo tool harness\",\"login\":false}"
+}
+```
+
+```json
+{
+  "type": "function_call_output",
+  "call_id": "exec-command-tool-call",
+  "output": "Wall time: 0.01 seconds\nProcess exited with code 0\nOutput:\ntool harness\n"
+}
+```
+
+An ID search alone would find the original call as well as its result. First filter on `type`. Then compare `call_id`. Only then read the status and text. [Change these fields in the lab](../../trace-lab/).
 
 ## Follow the implementation
 
@@ -44,6 +67,18 @@ In the downloadable example, look up `exec-command-tool-call` in two places. The
 
 The [Research Lab](../../research/#practice-on-a-tool-result) lets you change the ID while keeping the output fixed. [Scripted call](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L78-L95) · [Call ID lookup](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L36-L47)
 
+## Test a stronger claim
+
+The Rust [lookup helper](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/common/responses.rs#L379-L387) uses `find`. It returns the first item with the matching type and call ID. The [output assertion](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/tests/suite/tool_harness.rs#L126-L133) checks the format of the transcript, including the wall time, exit line and exact output. It allows optional chunk and token-count lines.
+
+| Change to the reduced request | What to expect |
+|---|---|
+| Change only the output’s call ID | No matching result. The original request item still exists. |
+| Keep the ID but report exit code 1 | The lookup succeeds and the transcript check fails. |
+| Append a second identical matching output | The first-match lookup can still succeed. The [Python checker](/awesome-codex/labs/tool-call/check.py) deliberately rejects duplicates. |
+
+The duplicate case shows why **found a result** and **found exactly one result** are different claims. The same distinction matters with multiple workers and retries. Always identify the unit the test is counting. In [Review a Change](../../guides/code-review/), use this distinction to find a regression in a proposed simplification.
+
 ## Research question
 
 **What makes a tool result usable at the next decision?** In a task that reads a versioned data file, a read could return successfully with the correct call ID and still contain the wrong file version. A controlled study could hold the call ID and response shape fixed while changing only the version, then measure whether a consumer proceeds, requests the right input, or flags the mismatch.
@@ -52,7 +87,15 @@ The [Research Lab](../../research/#practice-on-a-tool-result) lets you change th
 
 1. Why does the fixture need two model requests within one turn?
 2. Which assertion would fail if the command ran but its output was recorded under a different call ID?
+3. Why could a first-match check pass even if the result was recorded twice?
 
-**Answers.** The first response proposes the call, and the second request carries the result for the next decision. The output lookup on the second request would fail to find the expected `function_call_output` item.
+<details>
+<summary>Compare your answers</summary>
+
+1. The model proposes an action in response one. Only after it runs can the harness put the observation in request two.
+2. A changed result ID breaks the output lookup before the transcript is checked.
+3. A first-match search stops on the first valid item. To test uniqueness, collect and count every matching output.
+
+</details>
 
 Continue with [Prompt Construction and Tool Declarations](../prompt-construction-and-tool-declarations/) to see how the available tools reach the model in the first place.

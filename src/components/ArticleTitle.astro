@@ -1,0 +1,72 @@
+---
+import { chapters, chapterNumber } from '../data/course.mjs';
+
+const { id, entry, siteTitleHref } = Astro.locals.starlightRoute;
+const index = chapters.findIndex(({ slug }) => slug === id);
+const section =
+  index !== -1 || id === 'book' || id === 'architecture' ? ['Concepts course', 'book/'] :
+  id.startsWith('start') ? ['Getting started', 'start/'] :
+  id.startsWith('guides/') ? ['User guide', 'guides/prompt-to-patch/'] :
+  id === 'research' || id === 'trace-lab' ? ['Practice', 'research/'] :
+  id === '404' ? ['Error 404', ''] :
+  ['Reference', 'resources/'];
+---
+<div class="article-heading">
+  <div class="eyebrow" data-pagefind-ignore>
+    {section[1] === id + '/' ? section[0] : <a href={siteTitleHref + section[1]}>{section[0]}</a>}
+    {index !== -1 && <span>Chapter {chapterNumber(index)} of {chapterNumber(chapters.length - 1)}</span>}
+  </div>
+  <h1 id="_top">{entry.data.title}</h1>
+  {index !== -1 && (
+    <nav aria-label="Course chapters" data-pagefind-ignore>
+      {chapters.map(({ slug, label }, n) => (
+        <a
+          href={siteTitleHref + slug + '/'}
+          title={label}
+          aria-label={`Chapter ${chapterNumber(n)}, ${label}`}
+          aria-current={index === n ? 'page' : undefined}
+        >{chapterNumber(n)}</a>
+      ))}
+    </nav>
+  )}
+</div>
+<script>
+  // Tab into wide tables only when horizontal scrolling is actually needed.
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+      else target.removeAttribute('tabindex');
+    }
+  });
+  for (const table of document.querySelectorAll('.sl-markdown-content table')) {
+    observer.observe(table);
+  }
+</script>
+<style>
+  .article-heading { margin-top: 1.4rem; }
+  .eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; }
+  .eyebrow a { color: inherit; text-decoration: none; }
+  .eyebrow a:hover { text-decoration: underline; }
+  .eyebrow span { color: var(--sl-color-gray-3); padding-left: 1rem; border-left: 1px solid var(--rule); }
+  nav { display: flex; max-width: 22rem; gap: .45rem; margin-top: 1.3rem; }
+  nav a {
+    flex: 1 1 0;
+    text-align: center;
+    padding-block: .35rem .25rem;
+    border-bottom: 2px solid var(--rule);
+    color: var(--sl-color-gray-3);
+    font: .78rem/1.35 var(--__sl-font-mono);
+    text-decoration: none;
+  }
+  nav a:hover, nav a[aria-current] {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+    background: var(--tint);
+    border-radius: .25rem .25rem 0 0;
+    font-weight: bold;
+  }
+  @media (max-width: 40rem) {
+    .article-heading { margin-top: .5rem; }
+    nav { gap: .25rem; }
+  }
+</style>

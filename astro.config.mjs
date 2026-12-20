@@ -1,3 +1,4 @@
+import { chapters } from './src/data/course.mjs';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
@@ -7,15 +8,21 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     starlight({
-      title: 'Codex Internals',
+      title: 'Awesome Codex',
       description: 'An independent handbook for the public Codex agent harness.',
-      favicon: '/favicon.png',
+      favicon: '/mark.svg',
+      disable404Route: true,
+      expressiveCode: { defaultProps: { wrap: true } },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/Jiangwen-Dong/awesome-codex' },
       ],
       editLink: { baseUrl: 'https://github.com/Jiangwen-Dong/awesome-codex/edit/main/' },
       customCss: ['./src/styles/handbook.css'],
-      components: { Hero: './src/components/HomeHero.astro' },
+      components: {
+        Header: './src/components/HandbookHeader.astro',
+        Hero: './src/components/HomeHero.astro',
+        PageTitle: './src/components/ArticleTitle.astro',
+      },
       sidebar: [
         {
           label: 'Getting Started',
@@ -27,8 +34,11 @@ export default defineConfig({
         {
           label: 'User Guide',
           items: [
+            { label: 'From Prompt to Patch', slug: 'guides/prompt-to-patch' },
+            { label: 'Review a Change', slug: 'guides/code-review' },
             { label: 'Project Instructions', slug: 'guides/project-instructions' },
             { label: 'Tools and Approvals', slug: 'guides/tools-and-approvals' },
+            { label: 'Structured Output', slug: 'guides/structured-output' },
             { label: 'Configuration and Skills', slug: 'guides/configuration-and-skills' },
             { label: 'MCP Integration', slug: 'guides/mcp-integration' },
           ],
@@ -38,31 +48,22 @@ export default defineConfig({
           items: [
             { label: 'Course Overview', slug: 'book' },
             { label: 'Architecture', slug: 'architecture' },
-            {
-              label: 'Inside a turn',
-              items: [
-                { label: 'One Turn, One Tool Call', slug: 'book/one-turn-one-tool-call' },
-                { label: 'Prompt Construction', slug: 'book/prompt-construction-and-tool-declarations' },
-                { label: 'Model Requests and Streaming', slug: 'book/model-requests-and-streaming' },
-                { label: 'Tool Failures and Continuation', slug: 'book/tool-failures-and-continuation' },
-                { label: 'Steering an Active Turn', slug: 'book/steering-an-active-turn' },
-              ],
-            },
-            {
-              label: 'State and delegation',
-              items: [
-                { label: 'Context Compaction and Resume', slug: 'book/context-compaction-and-resume' },
-                { label: 'Session History and Memory', slug: 'book/session-history-and-memory' },
-                { label: 'Subagent Handoffs', slug: 'book/subagent-handoffs' },
-              ],
-            },
+            { label: 'Inside a turn', items: chapters.slice(0, 5).map(({ label, slug }) => ({ label, slug })) },
+            { label: 'State and delegation', items: chapters.slice(5).map(({ label, slug }) => ({ label, slug })) },
+          ],
+        },
+        {
+          label: 'Practice',
+          items: [
+            { label: 'Tool Call Lab', slug: 'trace-lab' },
+            { label: 'Research Lab', slug: 'research' },
           ],
         },
         {
           label: 'Reference',
           items: [
+            { label: 'Glossary', slug: 'glossary' },
             { label: 'Source Map', slug: 'source-map' },
-            { label: 'Research Lab', slug: 'research' },
             { label: 'Resources', slug: 'resources' },
             { label: 'Roadmap', slug: 'roadmap' },
           ],
